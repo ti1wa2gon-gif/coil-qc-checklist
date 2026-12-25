@@ -369,7 +369,7 @@
   </div>
 
   <script>
-    const STORAGE_KEY = 'coil_qc_checklist_multi_plan_v11';
+    const STORAGE_KEY = 'coil_qc_checklist_multi_plan_v12';
 
     const INITIAL_PLANS = [
       { id: 'D11-12-69', label: '11 ธ.ค. 2569 (D11-12-69)' },
@@ -380,14 +380,15 @@
 
     const INITIAL_JOBS = [
       // === รายการตรวจแล้ว (จากใบตรวจ QC 22-24/12/2569 · รวมรายการที่ตรงกับแผนงาน) ===
-      { id: 151, planId: 'D17-12-69', item: 'CPT18(7mm)-EMI', tag: 'EMI', qty: 144, pd: 'PD26012927', dwg: 'C4296-R4', desc: 'Cond.14.882"x19.488"x4R, 14F(LF/IGT)"ICE AIR"', date: '24/12/2026', status: 'done', note: 'ผ่าน (ACCEPTABLE) NG: 0% · Checker: ทิวากร (10:50 น.)' },
-      { id: 152, planId: 'D17-12-69', item: 'AFE40FC-CAP-EMI', tag: 'EMI', qty: 100, pd: 'PD26012936', dwg: 'P40-S1R3', desc: 'PROCESS CAP.TUBE SET AFE40FC, 40FTC/AFE36FC,36FTC/AFE36FW,36FTW', date: '23/12/2026', status: 'done', note: 'ผ่าน (ACCEPTABLE) NG: 0% · Checker: ทิวากร (16:20 น.)' },
-      { id: 153, planId: 'D17-12-69', item: 'CRSCC1618-EMI', tag: 'EMI', qty: 168, pd: 'PD26012929', dwg: 'C4318R3', desc: 'COND.14.882"x24"x4R, 14F(7mm./LF/IGT)', date: '23/12/2026', status: 'done', note: 'ผ่าน (ACCEPTABLE) OT · NG: 0% · Checker: ทิวากร (20:40 น.)' },
+      { id: 151, planId: 'D17-12-69', item: 'CPT18(7mm)-EMI', tag: 'EMI', qty: 144, pd: 'PD26012927', dwg: 'C4296-S1R4/S2R2', desc: 'Cond.14.882"x19.488"x4R, 14F(LF/IGT)"ICE AIR"', date: '24/12/2026', status: 'done', note: 'ผ่าน (ACCEPTABLE) NG: 0% · Checker: ทิวากร (10:50 น.)' },
+      { id: 152, planId: 'D17-12-69', item: 'AFE40FC-CAP-EMI', tag: 'EMI', qty: 100, pd: 'PD26012936', dwg: 'P40-S1R3', desc: 'PROCESS CAP.TUBE SET AFE40FC, 40FTC/AFE36FC,36FTC/AFE36FW,36FTW', date: '23/12/2026', status: 'pending', note: '' },
+      { id: 153, planId: 'D17-12-69', item: 'CRSCC1618-EMI', tag: 'EMI', qty: 168, pd: 'PD26012929', dwg: 'C4318-S1R3/S2R2', desc: 'COND.14.882"x24"x4R, 14F(7mm./LF/IGT)', date: '23/12/2026', status: 'done', note: 'ผ่าน (ACCEPTABLE) OT · NG: 0% · Checker: ทิวากร (20:40 น.)' },
       { id: 154, planId: 'HISTORY', item: 'PF5660F-EMI', tag: 'EMI', qty: 20, pd: 'PD26012507', dwg: 'C4246-S1R0', desc: 'EVAP.35.55"x24"x3R, 18F(LF=COATED/IGT=7mm.)', date: '23/12/2026', status: 'done', note: 'ผ่าน (ACCEPTABLE) NG: 0% · Checker: ทิวากร (15:30 น.)' },
       { id: 155, planId: 'HISTORY', item: 'CRSCC1618-EMI', tag: 'EMI', qty: 40, pd: 'PD26011806', dwg: 'C4318R3', desc: 'COND.14.882"x24"x4R, 14F(7mm./LF/IGT)', date: '23/12/2026', status: 'done', note: 'ผ่าน (ACCEPTABLE) NG: 0% · Checker: ทิวากร (15:20 น.)' },
-      { id: 156, planId: 'D17-12-69', item: 'AER3638D7-EMI', tag: 'EMI', qty: 72, pd: 'PD26012975', dwg: 'C3490-S1R8/S2', desc: 'COND.29.764x35.75/29.764x34.875/29.764x34,20F(LF/IGT=7mm)', date: '23/12/2026', status: 'done', note: 'ผ่าน (ACCEPTABLE) NG: 0% · Checker: ทิวากร (13:30 น.)' },
+      { id: 156, planId: 'D17-12-69', item: 'AER3638D7-EMI', tag: 'EMI', qty: 72, pd: 'PD26012975', dwg: 'C3490-S1R8/S2R5', desc: 'COND.29.764x35.75/29.764x34.875/29.764x34,20F(LF/IGT=7mm)', date: '23/12/2026', status: 'done', note: 'ผ่าน (ACCEPTABLE) NG: 0% · Checker: ทิวากร (13:30 น.)' },
       { id: 157, planId: 'HISTORY', item: 'EER25MF-EMI', tag: 'EMI', qty: 50, pd: 'PD26012516', dwg: 'C4237-S1R1/-', desc: 'Evap.9.921"x40"x3R, 16F(LF=Coated/IGT=7mm)"', date: '23/12/2026', status: 'done', note: 'ผ่าน (ACCEPTABLE) NG: 0% · Checker: ทิวากร (08:20 น.)' },
       { id: 158, planId: 'HISTORY', item: 'E5RSK13F-EMI', tag: 'EMI', qty: 120, pd: 'PD26011808', dwg: 'C4339-S1R0', desc: 'EVAP.9.094"x26.875"x3R, 14F(LF/IGT) (COATED) ICE AIR', date: '22/12/2026', status: 'done', note: 'ผ่าน (ACCEPTABLE) OT · NG: 0% · Checker: ทิวากร (18:50 น.)' },
+      { id: 140, planId: 'D17-12-69', item: 'SLG12/PC-NKH', tag: 'NKH', qty: 100, pd: 'PD26013182', dwg: 'C4203-S1R0/S2R0', desc: 'COND.20x27.75"x1R,16F(CF/PT) (COATED)', date: '18/12/2026', status: 'done', note: 'ด่วน · ผ่าน (ACCEPTABLE) OT · NG: 0% · Checker: ทิวากร (18:40 น.)' },
 
       // === รายการตรวจแล้ว (จากใบตรวจ QC 21-22/12/2569) ===
       { id: 141, planId: 'D11-12-69', item: 'EER3640MF-EMI', tag: 'EMI', qty: 50, pd: 'PD26012519', dwg: 'C4316-S1R1', desc: 'Evap.9.921"x64"x3R, 18F(LF=coated/IGT=7mm) ใช้คู่กับCDU.คอยล์ทองแดง', date: '22/12/2026', status: 'done', note: 'ผ่าน (ACCEPTABLE) NG: 0% · Checker: ทิวากร (15:00 น.)' },
@@ -411,7 +412,6 @@
       { id: 137, planId: 'HISTORY', item: 'AER18D7-EMI', tag: 'EMI', qty: 18, pd: 'PD26012512', dwg: 'C3324-R7', desc: 'Cond.23.976"x29.5/23.976"x28.625",20F(LF/IGT=7mm)', date: '19/12/2026', status: 'done', note: 'ผ่าน (ACCEPTABLE) NG: 0% · Checker: ทิวากร (10:20 น.)' },
       { id: 138, planId: 'HISTORY', item: 'PF120M(410)-EMI', tag: 'EMI', qty: 20, pd: 'PD26012416', dwg: 'C3962-S1R2/-', desc: 'x2R/34"x35"x1R/14F(LF=COATED/IGT)', date: '19/12/2026', status: 'done', note: 'ผ่าน (ACCEPTABLE) NG: 0% · Checker: ทิวากร (14:00 น.)' },
       { id: 139, planId: 'HISTORY', item: 'AR5660M-EMI', tag: 'EMI', qty: 54, pd: 'PD26012267', dwg: 'C3824-R4', desc: 'Cond.43.82"x33.25"/43.82"x32.375"/43.82"x31.5"x1R,18F(CF/IGT)', date: '19/12/2026', status: 'done', note: 'ผ่าน (ACCEPTABLE) NG: 0% · Checker: ทิวากร (08:20 น.)' },
-      { id: 140, planId: 'HISTORY', item: 'SLG12/PC-NKH', tag: 'NKH', qty: 100, pd: 'PD26013182', dwg: 'C4203-S1R0/S2R0', desc: 'COND.20x27.75"x1R,16F(CF/PT) (COATED)', date: '18/12/2026', status: 'done', note: 'ผ่าน (ACCEPTABLE) OT · NG: 0% · Checker: ทิวากร (18:40 น.)' },
 
       // === รายการตรวจแล้ว (จากใบตรวจ QC 17-18/12/2569) ===
       { id: 121, planId: 'HISTORY', item: 'EER25MF-EMI', tag: 'EMI', qty: 50, pd: 'PD26012254', dwg: 'C4237-S1R1/-', desc: 'Evap.9.921"x40"x3R, 16F(LF=Coated/IGT=7mm)', date: '18/12/2026', status: 'done', note: 'ผ่าน (ACCEPTABLE) OT · NG: 0% · Checker: ทิวากร (18:10 น.)' },
@@ -448,19 +448,18 @@
       { id: 108, planId: 'D11-12-69', item: 'MZ37-FIN', tag: 'FIN', qty: 40, pd: 'PD26012921', dwg: 'C662-S1R4/S2R2', desc: 'Cond.26"x34.375"/26"x33.25"x1R, 16F(CF/PT)(COATED) FINNIC', date: '15/12/2026', status: 'done', note: 'ผ่าน (ACCEPTABLE) NG: 0% · Checker: ทิวากร (14:20 น.)' },
       { id: 109, planId: 'HISTORY', item: 'UFE40F(-4)-EMI', tag: 'EMI', qty: 20, pd: 'PD26012415', dwg: 'C4295-S1R0/-', desc: 'Evap.9.921"x64"x3R, 18F(LF=coated/IGT=7mm)', date: '15/12/2026', status: 'done', note: 'ผ่าน (ACCEPTABLE) NG: 0% · Checker: ทิวากร (11:30 น.)' },
       { id: 110, planId: 'HISTORY', item: 'S07-CS-EER30F-EMI', tag: 'EMI', qty: 1, pd: 'PD26012989', dwg: 'C3788R5', desc: 'CAP TUBE SET FOR EER30F, UFE30F, UFE30FBC (ITEM 6+7)', date: '15/12/2026', status: 'done', note: 'ผ่าน (ACCEPTABLE) NG: 0% · Checker: ทิวากร (10:50 น.)' },
-      // === รายการยังไม่ตรวจ: เฉพาะรุ่นในแผนงานที่ยังไม่มีใบตรวจ ===
-      // แผน D17-12-69 (เหลือ 14 งาน)
-      { id: 301, planId: 'D17-12-69', item: 'BR4448F-EMI', tag: 'EMI', qty: 1, pd: 'PD26012988', dwg: 'C4266S1R1', desc: 'Evap.8"x57.5"x3R, 14F(LF/IGT) (COATED)', date: '15/01/2027', status: 'pending', note: '' },
+      // === รายการในแผน D17-12-69 (รวม 21 งาน · 1,742 ชิ้น: ตรวจแล้ว 8, ยังไม่ตรวจ 12, กำลังผลิต 1) ===
+      { id: 301, planId: 'D17-12-69', item: 'BR4448F-EMI', tag: 'EMI', qty: 1, pd: 'PD26012988', dwg: 'C4266-S1R1', desc: 'Evap.8"x57.5"x3R, 14F(LF/IGT) (COATED)', date: '15/01/2027', status: 'pending', note: '' },
       { id: 302, planId: 'D17-12-69', item: 'BR18F-EMI', tag: 'EMI', qty: 2, pd: 'PD26013156', dwg: 'C3853-S1R0/-', desc: 'Evap.8"x30.5"x2R, 18F(LF/IGT) (COATED)(F=FOR R32)', date: '08/01/2027', status: 'pending', note: '' },
       { id: 303, planId: 'D17-12-69', item: 'EER3640MF-EMI', tag: 'EMI', qty: 50, pd: 'PD26012983', dwg: 'C4316-S1R1', desc: 'Evap.9.921"x64"x3R,18F (LF=coated/IGT=7mm) ใช้คู่กับCDU.', date: '12/01/2027', status: 'pending', note: '' },
       { id: 304, planId: 'D17-12-69', item: 'EER3640MF-EMI', tag: 'EMI', qty: 50, pd: 'PD26012982', dwg: 'C4316-S1R1', desc: 'Evap.9.921"x64"x3R,18F (LF=coated/IGT=7mm) ใช้คู่กับCDU.', date: '09/01/2027', status: 'pending', note: '' },
       { id: 306, planId: 'D17-12-69', item: 'CRSAN0918(7mm)-EMI', tag: 'EMI', qty: 128, pd: 'PD26012935', dwg: 'C4343-S1R0/S2R0', desc: 'Cond.14.055"x23.937"x4R, 14F(LF/IGT)(7mm.)"ICE AIR"', date: '14/12/2026', status: 'pending', note: '' },
-      { id: 307, planId: 'D17-12-69', item: 'ERSAN0912(7mm)-EMI', tag: 'EMI', qty: 128, pd: 'PD26012934', dwg: 'C4341-S1R1/S2R2', desc: 'Evap.9.094"x28.543"x3R, 14F (LF/IGT,7mm./COATED)"ICE AIR"', date: '14/12/2026', status: 'pending', note: '' },
+      { id: 307, planId: 'D17-12-69', item: 'ERSAN0912(7mm)-EMI', tag: 'EMI', qty: 128, pd: 'PD26012934', dwg: 'C4341-S1R1/S2R2', desc: 'Evap.9.094"x28.543"x3R, 14F (LF/IGT,7mm./COATED)"ICE AIR"', date: '24/12/2026', status: 'done', note: 'ตรวจเมื่อ 24 ธ.ค. 2569' },
       { id: 308, planId: 'D17-12-69', item: 'CG60F-EMI', tag: 'EMI', qty: 5, pd: 'PD26012986', dwg: 'C4109-S1R0/S2R0', desc: 'MODIFIED CFG40F ADD CAP TUBE +FLARE NUT=1/2" TO INLET', date: '15/02/2027', status: 'pending', note: '' },
-      { id: 309, planId: 'D17-12-69', item: 'CRSCC0913-EMI', tag: 'EMI', qty: 56, pd: 'PD26012933', dwg: 'C4317-S1R2/S2R2', desc: 'COND.14.882"x24"x3R, 14F (7mm/LF/IGT)', date: '30/01/2027', status: 'pending', note: '' },
+      { id: 309, planId: 'D17-12-69', item: 'CRSCC0913-EMI', tag: 'EMI', qty: 56, pd: 'PD26012933', dwg: 'C4317-S1R2/S2R2', desc: 'COND.14.882"x24"x3R, 14F (7mm/LF/IGT)', date: '24/12/2026', status: 'done', note: 'ตรวจเมื่อ 24 ธ.ค. 2569' },
       { id: 310, planId: 'D17-12-69', item: 'E5RSCC13F-EMI', tag: 'EMI', qty: 56, pd: 'PD26012932', dwg: 'C4340-S1R0', desc: 'EVAP.9.094"x26.875"x3R, 14F(LF/IGT)(COATED) ICE AIR', date: '30/01/2027', status: 'pending', note: '' },
-      { id: 311, planId: 'D17-12-69', item: 'E5RSK13F-EMI', tag: 'EMI', qty: 48, pd: 'PD26012931', dwg: 'C4339-S1R0', desc: 'EVAP.9.094"x26.875"x3R, 14F(LF/IGT)(COATED) ICE AIR', date: '11/01/2027', status: 'pending', note: '' },
-      { id: 314, planId: 'D17-12-69', item: 'EPT1618F-EMI', tag: 'EMI', qty: 144, pd: 'PD26012928', dwg: 'C4311-S1R0', desc: 'Evap.9.921"x26.875"x3R, 14F (LF/IGT,7mm./COATED)"ICE AIR"', date: '28/01/2027', status: 'pending', note: '' },
+      { id: 311, planId: 'D17-12-69', item: 'E5RSK13F-EMI', tag: 'EMI', qty: 48, pd: 'PD26012931', dwg: 'C4339-S1R0', desc: 'EVAP.9.094"x26.875"x3R, 14F(LF/IGT)(COATED) ICE AIR', date: '11/01/2027', status: 'checking', note: 'กำลังผลิต' },
+      { id: 314, planId: 'D17-12-69', item: 'EPT1618F-EMI', tag: 'EMI', qty: 144, pd: 'PD26012928', dwg: 'C4311-S1R0', desc: 'Evap.9.921"x26.875"x3R, 14F (LF/IGT,7mm./COATED)"ICE AIR"', date: '24/12/2026', status: 'done', note: 'ตรวจเมื่อ 24 ธ.ค. 2569' },
       { id: 315, planId: 'D17-12-69', item: 'ERSAN1618(7mm)-EMI', tag: 'EMI', qty: 112, pd: 'PD26013154', dwg: 'C4342-S1R2/S2R2', desc: 'Evap.9.921"x28.543"x3R, 14F (LF/IGT,7mm./COATED)"ICE AIR"', date: '29/01/2027', status: 'pending', note: '' },
       { id: 316, planId: 'D17-12-69', item: 'CRSAN0918(7mm)-EMI', tag: 'EMI', qty: 112, pd: 'PD26012987', dwg: 'C4343-S1R0/S2R0', desc: 'Cond.14.055"x23.937"x4R, 14F(LF/IGT)(7mm.)"ICE AIR"', date: '22/12/2026', status: 'pending', note: '' },
       { id: 317, planId: 'D17-12-69', item: 'EER3640MF-EMI', tag: 'EMI', qty: 50, pd: 'PD26012984', dwg: 'C4316-S1R1', desc: 'Evap.9.921"x64"x3R, 18F (LF=coated/IGT=7mm) ใช้คู่กับCDU.', date: '13/01/2027', status: 'pending', note: '' },
@@ -491,7 +490,7 @@
       pending: { label: 'ยังไม่ตรวจ', border: 'border-blue-400', text: 'text-blue-700', bgActive: 'bg-blue-50', bar: 'bg-blue-500' },
       done: { label: 'ตรวจแล้ว', border: 'border-forest', text: 'text-forest', bgActive: 'bg-emerald-50', bar: 'bg-forest' },
       missed: { label: 'ตรวจไม่ทัน', border: 'border-amber-500', text: 'text-amber-700', bgActive: 'bg-amber-50', bar: 'bg-amber-500' },
-      checking: { label: 'กำลังตรวจ', border: 'border-rose-400', text: 'text-rose-700', bgActive: 'bg-rose-50', bar: 'bg-rose-500' }
+      checking: { label: 'กำลังผลิต', border: 'border-rose-400', text: 'text-rose-700', bgActive: 'bg-rose-50', bar: 'bg-rose-500' }
     };
 
     const TAG_STYLE = {
