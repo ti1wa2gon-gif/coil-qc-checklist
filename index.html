@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>แผนผลิตคอยล์ – เช็คลิสต์ QC</title>
   <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -65,7 +66,7 @@
         แผนผลิตคอยล์ – เช็คลิสต์ QC
       </h1>
       <p id="header-summary" class="mt-1 text-sm font-medium text-stone-500">
-        28 งาน · 1,290 ชิ้น
+        33 งาน · 1,889 ชิ้น
       </p>
       <div class="mt-1 flex items-center gap-1.5 text-xs text-stone-400">
         <svg class="h-3.5 w-3.5 text-emerald-600/80" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
@@ -94,11 +95,11 @@
     <!-- Progress Bar -->
     <section id="progress-section" class="mb-4">
       <div class="mb-1.5 flex items-center justify-between text-xs font-semibold text-stone-600">
-        <span id="progress-jobs-text">ตรวจแล้ว 10/28 งาน</span>
-        <span id="progress-qty-text">281/1,290 ชิ้น</span>
+        <span id="progress-jobs-text">ตรวจแล้ว 0/33 งาน</span>
+        <span id="progress-qty-text">0/1,889 ชิ้น</span>
       </div>
       <div class="h-2.5 w-full overflow-hidden rounded-full bg-stone-300/60">
-        <div id="progress-bar-fill" class="h-full rounded-full bg-forest transition-all duration-300 ease-out" style="width: 36%;"></div>
+        <div id="progress-bar-fill" class="h-full rounded-full bg-forest transition-all duration-300 ease-out" style="width: 0%;"></div>
       </div>
     </section>
 
@@ -138,7 +139,7 @@
       <!-- Summary & Sort Bar -->
       <div class="mb-3 flex items-center justify-between gap-2">
         <div id="list-summary-text" class="text-xs font-medium text-stone-500">
-          แสดง 18 งาน · 1,009 ชิ้น
+          แสดง 33 งาน · 1,889 ชิ้น
         </div>
         <div class="flex shrink-0 overflow-hidden rounded-full border border-stone-300/80 bg-white p-0.5 text-[11px] font-bold">
           <button id="sort-az" class="rounded-full px-3 py-1 transition">A-Z</button>
@@ -157,13 +158,13 @@
       <div class="grid grid-cols-2 gap-3">
         <div class="rounded-2xl bg-white p-4 card-shadow border border-stone-100">
           <div class="text-xs font-medium text-stone-400">งานทั้งหมด</div>
-          <div id="ov-total-jobs" class="mt-1 text-2xl font-bold text-stone-900">28</div>
-          <div id="ov-total-qty" class="text-xs font-medium text-stone-500">1,290 ชิ้น</div>
+          <div id="ov-total-jobs" class="mt-1 text-2xl font-bold text-stone-900">33</div>
+          <div id="ov-total-qty" class="text-xs font-medium text-stone-500">1,889 ชิ้น</div>
         </div>
         <div class="rounded-2xl bg-white p-4 card-shadow border border-stone-100">
           <div class="text-xs font-medium text-stone-400">ตรวจแล้ว</div>
-          <div id="ov-done-jobs" class="mt-1 text-2xl font-bold text-forest">10</div>
-          <div id="ov-done-qty" class="text-xs font-medium text-emerald-700/80">281 ชิ้น (22%)</div>
+          <div id="ov-done-jobs" class="mt-1 text-2xl font-bold text-forest">0</div>
+          <div id="ov-done-qty" class="text-xs font-medium text-emerald-700/80">0 ชิ้น (0%)</div>
         </div>
       </div>
 
@@ -378,7 +379,14 @@
           <h3 class="text-lg font-bold text-stone-900">เลือกรุ่นจากฐานข้อมูล</h3>
           <p id="picker-count-text" class="text-[11px] font-medium text-stone-500">ทั้งหมด 0 รุ่น</p>
         </div>
-        <button type="button" data-close="modal-model-picker" class="rounded-full bg-stone-100 px-3 py-1.5 text-xs font-semibold text-stone-600">ปิด</button>
+        <div class="flex items-center gap-1.5">
+          <input type="file" id="import-db-file" accept=".xlsx,.xls,.csv" class="hidden" />
+          <button type="button" id="btn-import-db" class="flex items-center gap-1 rounded-full bg-forestSoft px-3 py-1.5 text-[11px] font-bold text-forest active:scale-95 transition">
+            <span>📥</span>
+            <span>นำเข้า Excel</span>
+          </button>
+          <button type="button" data-close="modal-model-picker" class="rounded-full bg-stone-100 px-3 py-1.5 text-xs font-semibold text-stone-600">ปิด</button>
+        </div>
       </div>
 
       <!-- Alphabet Category Pills (ทั้งหมด / A / B / C ...) -->
@@ -399,9 +407,11 @@
   </div>
 
   <script>
-    const STORAGE_KEY = 'coil_qc_checklist_only_d23_v13';
+    const STORAGE_KEY = 'coil_qc_checklist_d17_d23_v14';
+    const CUSTOM_DB_KEY = 'coil_qc_custom_model_db_v1';
 
     const INITIAL_PLANS = [
+      { id: 'D17-12-69', label: '17 ธ.ค. 2569 (D17-12-69)' },
       { id: 'D23-12-69', label: '23 ธ.ค. 2569 (D23-12-69)' }
     ];
 
@@ -446,7 +456,47 @@
       { item: 'SLG12/PC-NKH', tag: 'NKH', dwg: 'C4203-S1R0/S2R0', desc: 'Evap./Cond. SLG12/PC-NKH' }
     ];
 
+    function loadCustomDatabase() {
+      try {
+        const raw = localStorage.getItem(CUSTOM_DB_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed)) return parsed;
+        }
+      } catch (e) {}
+      return [];
+    }
+
+    function saveCustomDatabase(list) {
+      try {
+        localStorage.setItem(CUSTOM_DB_KEY, JSON.stringify(list));
+      } catch (e) {}
+    }
+
+    let customModelDb = loadCustomDatabase();
+
+    function getAllDbPool() {
+      return [...customModelDb, ...MODEL_DATABASE];
+    }
+
     const INITIAL_JOBS = [
+      // แผน D17-12-69 (ทั้งหมด 15 งาน · 880 ชิ้น · ยังไม่ตรวจ 13 · กำลังผลิต 2)
+      { id: 101, planId: 'D17-12-69', item: 'BR18F-EMI', tag: 'EMI', qty: 2, pd: 'PD26013156', dwg: 'C3853-S1R0/-', desc: 'Evap./Cond. BR18F-EMI', date: '17/12/2026', status: 'pending', note: '' },
+      { id: 102, planId: 'D17-12-69', item: 'BR4448F-EMI', tag: 'EMI', qty: 1, pd: 'PD26012988', dwg: 'C4266-S1R1', desc: 'Evap./Cond. BR4448F-EMI', date: '17/12/2026', status: 'pending', note: '' },
+      { id: 103, planId: 'D17-12-69', item: 'CG60F-EMI', tag: 'EMI', qty: 5, pd: 'PD26012986', dwg: 'C4109-S1R0/S2R0', desc: 'Evap./Cond. CG60F-EMI', date: '17/12/2026', status: 'pending', note: '' },
+      { id: 104, planId: 'D17-12-69', item: 'CRSAN0918(7mm)-EMI', tag: 'EMI', qty: 40, pd: 'PD26011804', dwg: 'C4343-S1R0/S2R0', desc: 'Evap. CRSAN0918 (7mm)-EMI', date: '17/12/2026', status: 'pending', note: '' },
+      { id: 105, planId: 'D17-12-69', item: 'CRSAN0918(7mm)-EMI', tag: 'EMI', qty: 128, pd: 'PD26012935', dwg: 'C4343-S1R0/S2R0', desc: 'Evap. CRSAN0918 (7mm)-EMI', date: '17/12/2026', status: 'pending', note: '' },
+      { id: 106, planId: 'D17-12-69', item: 'CRSAN0918(7mm)-EMI', tag: 'EMI', qty: 112, pd: 'PD26012987', dwg: 'C4343-S1R0/S2R0', desc: 'Evap. CRSAN0918 (7mm)-EMI', date: '17/12/2026', status: 'pending', note: '' },
+      { id: 107, planId: 'D17-12-69', item: 'E5RSCC13F-EMI', tag: 'EMI', qty: 56, pd: 'PD26011807', dwg: 'C4340-S1R0', desc: 'Cond. E5RSCC13F-EMI', date: '17/12/2026', status: 'checking', note: '' },
+      { id: 108, planId: 'D17-12-69', item: 'E5RSCC13F-EMI', tag: 'EMI', qty: 56, pd: 'PD26012932', dwg: 'C4340-S1R0', desc: 'Cond. E5RSCC13F-EMI', date: '17/12/2026', status: 'pending', note: '' },
+      { id: 109, planId: 'D17-12-69', item: 'E5RSK13F-EMI', tag: 'EMI', qty: 48, pd: 'PD26012931', dwg: 'C4339-S1R0', desc: 'Cond./Evap. E5RSK13F-EMI', date: '17/12/2026', status: 'checking', note: '' },
+      { id: 110, planId: 'D17-12-69', item: 'EER3640MF-EMI', tag: 'EMI', qty: 50, pd: 'PD26012982', dwg: 'C4316-S1R1', desc: 'Evap.9.921"x64"x3R,18F (LF=coated/IGT=7mm) ใช้คู่กับCDU.', date: '17/12/2026', status: 'pending', note: '' },
+      { id: 111, planId: 'D17-12-69', item: 'EER3640MF-EMI', tag: 'EMI', qty: 50, pd: 'PD26012983', dwg: 'C4316-S1R1', desc: 'Evap.9.921"x64"x3R,18F (LF=coated/IGT=7mm) ใช้คู่กับCDU.', date: '17/12/2026', status: 'pending', note: '' },
+      { id: 112, planId: 'D17-12-69', item: 'EER3640MF-EMI', tag: 'EMI', qty: 50, pd: 'PD26012984', dwg: 'C4316-S1R1', desc: 'Evap.9.921"x64"x3R,18F (LF=coated/IGT=7mm) ใช้คู่กับCDU.', date: '17/12/2026', status: 'pending', note: '' },
+      { id: 113, planId: 'D17-12-69', item: 'ERSAN1618(7mm)-EMI', tag: 'EMI', qty: 112, pd: 'PD26013154', dwg: 'C4342-S1R2/S2R2', desc: 'Evap. ERSAN1618 (7mm)-EMI', date: '17/12/2026', status: 'pending', note: '' },
+      { id: 114, planId: 'D17-12-69', item: 'ERSCC1618F-EMI', tag: 'EMI', qty: 168, pd: 'PD26012926', dwg: 'C4320-S1R0', desc: 'Cond. ERSCC1618F-EMI', date: '17/12/2026', status: 'pending', note: '' },
+      { id: 115, planId: 'D17-12-69', item: 'PVD60F-EMI', tag: 'EMI', qty: 2, pd: 'PD26012417', dwg: 'C4314-S1R2', desc: 'EVAP.24x42"x3R,14F(LF/IGT/COATED)', date: '17/12/2026', status: 'pending', note: '' },
+
       // แผน D23-12-69 (ทั้งหมด 18 งาน · 1,009 ชิ้น · ยังไม่ตรวจทั้งหมด)
       { id: 1, planId: 'D23-12-69', item: 'PSC600CW/PC-SPD', tag: 'SPD', qty: 20, pd: 'PD26013159', dwg: 'C3471', desc: 'Water.8x30.5"x3R, 12F(CF/PT)COATED Siamproduct', date: '15/12/2026', status: 'pending', note: '' },
       { id: 2, planId: 'D23-12-69', item: 'AER2530F(-6)-EMI', tag: 'EMI', qty: 72, pd: 'PD26012940', dwg: 'C4256-S1R0/-', desc: 'Cond.29.764"x33.375"/29.764"x32.5"(2R),18F(LF/IGT=7mm)', date: '06/02/2027', status: 'pending', note: '' },
@@ -715,32 +765,39 @@
       listEl.innerHTML = jobs.map((job, idx) => {
         const tagStyle = TAG_STYLE[job.tag] || { badge: 'bg-stone-100 text-stone-700' };
         const isDone = job.status === 'done';
+        const isChecking = job.status === 'checking';
         const isAlt = idx % 2 === 1;
         const cardBg = isDone
           ? 'bg-emerald-50/70 border-emerald-200/80'
-          : isAlt
-            ? 'bg-[#e7f0fb] border-blue-100/80'
-            : 'bg-white border-stone-100';
+          : isChecking
+            ? 'bg-rose-50/40 border-l-4 border-l-rose-500 border-rose-200/80'
+            : isAlt
+              ? 'bg-[#e7f0fb] border-blue-100/80'
+              : 'bg-white border-stone-100';
 
-        const statusDot = job.status === 'checking'
-          ? '<span class="ml-1 inline-block h-2 w-2 rounded-full bg-rose-500" title="กำลังตรวจ"></span>'
+        const statusBadge = isChecking
+          ? '<span class="rounded-md bg-rose-100 px-2 py-0.5 text-[10px] font-bold text-rose-700">กำลังผลิต</span>'
           : job.status === 'missed'
-            ? '<span class="ml-1 inline-block h-2 w-2 rounded-full bg-amber-500" title="ตรวจไม่ทัน"></span>'
+            ? '<span class="rounded-md bg-amber-100 px-2 py-0.5 text-[10px] font-bold text-amber-700">ตรวจไม่ทัน</span>'
             : '';
 
         return `
           <div class="job-card flex items-start gap-3 rounded-2xl border p-4 card-shadow transition active:scale-[0.99] cursor-pointer ${cardBg}" data-id="${job.id}">
             <button type="button" class="job-checkbox mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-md border-2 transition ${
-              isDone ? 'border-forest bg-forest text-white' : 'border-stone-500/70 bg-transparent hover:border-forest'
+              isDone ? 'border-forest bg-forest text-white' : isChecking ? 'border-rose-500 bg-white text-rose-600' : 'border-stone-500/70 bg-transparent hover:border-forest'
             }" data-id="${job.id}" aria-label="สลับสถานะตรวจแล้ว">
-              ${isDone ? '<svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>' : ''}
+              ${isDone
+                ? '<svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>'
+                : isChecking
+                  ? '<svg class="h-3.5 w-3.5 fill-current" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>'
+                  : ''}
             </button>
             <div class="min-w-0 flex-1">
               <div class="flex items-start justify-between gap-2">
                 <div class="flex flex-wrap items-center gap-1.5 min-w-0">
                   <span class="text-[15px] font-bold tracking-tight ${isDone ? 'line-through text-stone-500' : 'text-stone-900'}">${job.item}</span>
                   <span class="rounded-md px-2 py-0.5 text-[10px] font-bold ${tagStyle.badge}">${job.tag}</span>
-                  ${statusDot}
+                  ${statusBadge}
                 </div>
                 <span class="shrink-0 text-[15px] font-bold text-stone-900">${Number(job.qty).toLocaleString()} ชิ้น</span>
               </div>
@@ -1015,7 +1072,7 @@
       const dl = document.getElementById('item-suggestions');
       const seen = new Set();
       const options = [];
-      [...MODEL_DATABASE, ...state.jobs].forEach(j => {
+      [...getAllDbPool(), ...state.jobs].forEach(j => {
         const key = j.item.toUpperCase();
         if (!seen.has(key)) {
           seen.add(key);
@@ -1038,7 +1095,7 @@
         return;
       }
 
-      const pool = [...state.jobs, ...MODEL_DATABASE];
+      const pool = [...state.jobs, ...getAllDbPool()];
       const match =
         pool.find(j => j.item.toLowerCase() === query) ||
         pool.find(j => j.item.toLowerCase().startsWith(query)) ||
@@ -1060,7 +1117,7 @@
 
     function getUniqueDatabaseModels() {
       const map = new Map();
-      [...MODEL_DATABASE, ...state.jobs].forEach(m => {
+      [...getAllDbPool(), ...state.jobs].forEach(m => {
         const key = m.item.toUpperCase();
         if (!map.has(key)) {
           map.set(key, {
@@ -1187,13 +1244,12 @@
       populateItemSuggestions();
       document.getElementById('add-item-match-hint').classList.add('hidden');
       const dateInput = document.getElementById('add-plan-date');
-      // ตั้งค่าเริ่มต้นเป็นวันที่จากแผนที่เลือกอยู่ หรือ 2026-12-23
       if (state.selectedPlan !== 'ALL' && /^D\d{2}-\d{2}-\d{2}$/.test(state.selectedPlan)) {
         const [, dd, mm, yy] = state.selectedPlan.match(/^D(\d{2})-(\d{2})-(\d{2})$/);
         const ceYear = 2500 + Number(yy) - 543;
         dateInput.value = `${ceYear}-${mm}-${dd}`;
       } else {
-        dateInput.value = '2026-12-23';
+        dateInput.value = '2026-12-17';
       }
       updateAddPlanDatePreview();
       openModal('modal-add-job');
@@ -1208,6 +1264,98 @@
       state.pickerAlpha = 'ALL';
       renderModelPicker();
       openModal('modal-model-picker');
+    });
+
+    document.getElementById('btn-import-db').addEventListener('click', () => {
+      document.getElementById('import-db-file').click();
+    });
+
+    document.getElementById('import-db-file').addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      if (typeof XLSX === 'undefined') {
+        showToast('ไม่พบตัวอ่านไฟล์ Excel กรุณาเชื่อมต่ออินเทอร์เน็ต');
+        e.target.value = '';
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = (evt) => {
+        try {
+          const data = new Uint8Array(evt.target.result);
+          const workbook = XLSX.read(data, { type: 'array' });
+          const imported = [];
+          const seen = new Set();
+
+          workbook.SheetNames.forEach(sheetName => {
+            const sheet = workbook.Sheets[sheetName];
+            const rows = XLSX.utils.sheet_to_json(sheet, { header: 1, defval: '' });
+            if (!rows || rows.length === 0) return;
+
+            let headerIdx = -1;
+            let colItem = -1, colDwg = -1, colDesc = -1, colTag = -1;
+            for (let i = 0; i < Math.min(rows.length, 25); i++) {
+              const rowStr = rows[i].map(c => String(c || '').trim().toLowerCase());
+              const foundItem = rowStr.findIndex(c => c.includes('item') || c.includes('model') || c.includes('รุ่น') || c.includes('part'));
+              if (foundItem !== -1) {
+                headerIdx = i;
+                colItem = foundItem;
+                colDwg = rowStr.findIndex(c => c.includes('dwg') || c.includes('drawing') || c.includes('แบบ'));
+                colDesc = rowStr.findIndex(c => c.includes('desc') || c.includes('รายละเอียด') || c.includes('spec'));
+                colTag = rowStr.findIndex(c => c.includes('cust') || c.includes('tag') || c.includes('ลูกค้า') || c.includes('group'));
+                break;
+              }
+            }
+
+            if (headerIdx !== -1 && colItem !== -1) {
+              for (let r = headerIdx + 1; r < rows.length; r++) {
+                const row = rows[r];
+                const rawItem = String(row[colItem] || '').trim();
+                if (!rawItem || rawItem.length < 2) continue;
+                const key = rawItem.toUpperCase();
+                if (seen.has(key)) continue;
+                seen.add(key);
+
+                const dwg = colDwg !== -1 ? String(row[colDwg] || '').trim() || '-' : '-';
+                const desc = colDesc !== -1 ? String(row[colDesc] || '').trim() || '-' : '-';
+                let tag = colTag !== -1 ? String(row[colTag] || '').trim().toUpperCase() : '';
+                if (!['EMI', 'SPD', 'PT', 'FIN', 'SCT', 'ORS', 'NKH'].includes(tag)) {
+                  const upper = rawItem.toUpperCase();
+                  if (upper.includes('SPD')) tag = 'SPD';
+                  else if (upper.includes('FIN')) tag = 'FIN';
+                  else if (upper.includes('SCT')) tag = 'SCT';
+                  else if (upper.includes('ORS')) tag = 'ORS';
+                  else if (upper.includes('NKH')) tag = 'NKH';
+                  else if (upper.startsWith('PT')) tag = 'PT';
+                  else tag = 'EMI';
+                }
+                imported.push({ item: rawItem, tag, dwg, desc });
+              }
+            }
+          });
+
+          if (imported.length === 0) {
+            showToast('ไม่พบหัวตาราง Item No. / Model ในไฟล์นี้');
+          } else {
+            const mergedMap = new Map();
+            [...imported, ...customModelDb].forEach(m => {
+              const k = m.item.toUpperCase();
+              if (!mergedMap.has(k)) mergedMap.set(k, m);
+            });
+            customModelDb = Array.from(mergedMap.values());
+            saveCustomDatabase(customModelDb);
+            populateItemSuggestions();
+            state.pickerAlpha = 'ALL';
+            renderModelPicker();
+            showToast(`นำเข้าสำเร็จ ${imported.length} รุ่น (เก็บในเครื่องแล้ว)`);
+          }
+        } catch (err) {
+          console.error(err);
+          showToast('อ่านไฟล์ไม่สำเร็จ กรุณาตรวจสอบไฟล์ Excel/CSV');
+        } finally {
+          e.target.value = '';
+        }
+      };
+      reader.readAsArrayBuffer(file);
     });
 
     document.getElementById('btn-plan-add-new').addEventListener('click', () => {
@@ -1260,7 +1408,6 @@
       const dateVal = document.getElementById('add-plan-date').value;
       const { planId, label, prodDate } = formatDateToPlan(dateVal);
 
-      // หากยังไม่มีแผนของวันที่ที่เลือก ให้สร้างแผนใหม่อัตโนมัติ
       if (!state.plans.some(p => p.id === planId)) {
         state.plans.push({ id: planId, label });
       }
