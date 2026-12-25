@@ -298,7 +298,9 @@
       <form id="form-add-job" class="space-y-3">
         <div>
           <label class="mb-1 block text-xs font-semibold text-stone-600">รหัสสินค้า (Item No.) *</label>
-          <input required id="add-item" type="text" placeholder="เช่น AER2530F-EMI" class="w-full rounded-xl border border-stone-200 bg-stone-50 px-3 py-2.5 text-sm outline-none focus:border-forest focus:bg-white" />
+          <input required id="add-item" type="text" list="item-suggestions" autocomplete="off" placeholder="เช่น AER2530F(-6)-EMI" class="w-full rounded-xl border border-stone-200 bg-stone-50 px-3 py-2.5 text-sm outline-none focus:border-forest focus:bg-white" />
+          <datalist id="item-suggestions"></datalist>
+          <p id="add-item-match-hint" class="mt-1 hidden text-[11px] font-medium text-emerald-700"></p>
         </div>
         <div class="grid grid-cols-2 gap-2.5">
           <div>
@@ -330,13 +332,12 @@
         </div>
         <div>
           <label class="mb-1 block text-xs font-semibold text-stone-600">รายละเอียด (Description)</label>
-          <input id="add-desc" type="text" placeholder="Evap. / Cond. ..." class="w-full rounded-xl border border-stone-200 bg-stone-50 px-3 py-2.5 text-sm outline-none focus:border-forest focus:bg-white" />
+          <input id="add-desc" type="text" placeholder="Evap. / Cond. ... (ดึงอัตโนมัติถ้ามีในฐานข้อมูล)" class="w-full rounded-xl border border-stone-200 bg-stone-50 px-3 py-2.5 text-sm outline-none focus:border-forest focus:bg-white" />
         </div>
         <div>
-          <label class="mb-1 block text-xs font-semibold text-stone-600">แผนวันที่</label>
-          <select id="add-plan" class="w-full rounded-xl border border-stone-200 bg-stone-50 px-3 py-2.5 text-sm outline-none focus:border-forest focus:bg-white">
-            <!-- Populated by JS -->
-          </select>
+          <label class="mb-1 block text-xs font-semibold text-stone-600">แผนวันที่ *</label>
+          <input required id="add-plan-date" type="date" class="w-full rounded-xl border border-stone-200 bg-stone-50 px-3 py-2.5 text-sm outline-none focus:border-forest focus:bg-white" />
+          <p id="add-plan-date-preview" class="mt-1 text-[11px] font-medium text-stone-500"></p>
         </div>
         <div class="flex gap-2 pt-2">
           <button type="button" data-close="modal-add-job" class="w-1/3 rounded-2xl border border-stone-200 py-3 text-sm font-semibold text-stone-600">ยกเลิก</button>
@@ -911,9 +912,78 @@
       });
     }
 
-    function populatePlanSelect() {
-      const sel = document.getElementById('add-plan');
-      sel.innerHTML = state.plans.map(p => `<option value="${p.id}">${p.label}</option>`).join('');
+    const THAI_MONTHS_SHORT = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
+
+    function formatDateToPlan(dateStr) {
+      const [y, m, d] = dateStr.split('-').map(Number);
+      const thaiYearShort = String(y + 543).slice(-2);
+      const thaiYearFull = y + 543;
+      const dd = String(d).padStart(2, '0');
+      const mm = String(m).padStart(2, '0');
+      const planId = `D${dd}-${mm}-${thaiYearShort}`;
+      const label = `${d} ${THAI_MONTHS_SHORT[m - 1]} ${thaiYearFull} (${planId})`;
+      const prodDate = `${dd}/${mm}/${y}`;
+      return { planId, label, prodDate };
+    }
+
+    function updateAddPlanDatePreview() {
+      const val = document.getElementById('add-plan-date').value;
+      const hint = document.getElementById('add-plan-date-preview');
+      if (!val) {
+        hint.textContent = '';
+        return;
+      }
+      const { planId, label } = formatDateToPlan(val);
+      const exists = state.plans.some(p => p.id === planId);
+      hint.textContent = exists
+        ? `จะเพิ่มเข้าแผนเดิม: ${label}`
+        : `จะสร้างแผนใหม่ให้อัตโนมัติ: ${label}`;
+    }
+
+    function populateItemSuggestions() {
+      const dl = document.getElementById('item-suggestions');
+      const seen = new Set();
+      const options = [];
+      state.jobs.forEach(j => {
+        const key = j.item.toUpperCase();
+        if (!seen.has(key)) {
+          seen.add(key);
+          options.push(`<option value="${j.item}"></option>`);
+        }
+      });
+      dl.innerHTML = options.join('');
+    }
+
+    function autoFillFromDatabase(rawInput) {
+      const query = rawInput.trim().toLowerCase();
+      const hintEl = document.getElementById('add-item-match-hint');
+      const descEl = document.getElementById('add-desc');
+      const dwgEl = document.getElementById('add-dwg');
+      const tagEl = document.getElementById('add-tag');
+
+      if (!query || query.length < 3) {
+        hintEl.classList.add('hidden');
+        hintEl.textContent = '';
+        return;
+      }
+
+      const match =
+        state.jobs.find(j => j.item.toLowerCase() === query) ||
+        state.jobs.find(j => j.item.toLowerCase().startsWith(query)) ||
+        state.jobs.find(j => j.item.toLowerCase().includes(query));
+
+      if (match) {
+        if (match.desc && match.desc !== '-') descEl.value = match.desc;
+        if (match.dwg && match.dwg !== '-') dwgEl.value = match.dwg;
+        if (match.tag && tagEl.querySelector(`option[value="${match.tag}"]`)) {
+          tagEl.value = match.tag;
+        }
+        hintEl.textContent = `✓ พบข้อมูลรุ่น ${match.item} ในฐานข้อมูล (ดึงรายละเอียดให้อัตโนมัติ)`;
+        hintEl.classList.remove('hidden');
+      } else {
+        hintEl.textContent = 'ไม่พบรุ่นนี้ในฐานข้อมูล สามารถกรอกรายละเอียดเองได้เลย';
+        hintEl.classList.remove('hidden');
+      }
     }
 
     function render() {
@@ -960,9 +1030,25 @@
     });
 
     document.getElementById('btn-open-add-job').addEventListener('click', () => {
-      populatePlanSelect();
       document.getElementById('form-add-job').reset();
+      populateItemSuggestions();
+      document.getElementById('add-item-match-hint').classList.add('hidden');
+      const dateInput = document.getElementById('add-plan-date');
+      // ตั้งค่าเริ่มต้นเป็นวันที่จากแผนที่เลือกอยู่ หรือ 2026-12-23
+      if (state.selectedPlan !== 'ALL' && /^D\d{2}-\d{2}-\d{2}$/.test(state.selectedPlan)) {
+        const [, dd, mm, yy] = state.selectedPlan.match(/^D(\d{2})-(\d{2})-(\d{2})$/);
+        const ceYear = 2500 + Number(yy) - 543;
+        dateInput.value = `${ceYear}-${mm}-${dd}`;
+      } else {
+        dateInput.value = '2026-12-23';
+      }
+      updateAddPlanDatePreview();
       openModal('modal-add-job');
+    });
+
+    document.getElementById('add-plan-date').addEventListener('change', updateAddPlanDatePreview);
+    document.getElementById('add-item').addEventListener('input', (e) => {
+      autoFillFromDatabase(e.target.value);
     });
 
     document.getElementById('btn-plan-add-new').addEventListener('click', () => {
@@ -1012,23 +1098,32 @@
 
     document.getElementById('form-add-job').addEventListener('submit', (e) => {
       e.preventDefault();
+      const dateVal = document.getElementById('add-plan-date').value;
+      const { planId, label, prodDate } = formatDateToPlan(dateVal);
+
+      // หากยังไม่มีแผนของวันที่ที่เลือก ให้สร้างแผนใหม่อัตโนมัติ
+      if (!state.plans.some(p => p.id === planId)) {
+        state.plans.push({ id: planId, label });
+      }
+
       const newJob = {
         id: Date.now(),
-        planId: document.getElementById('add-plan').value,
+        planId,
         item: document.getElementById('add-item').value.trim(),
         tag: document.getElementById('add-tag').value,
         qty: Math.max(1, Number(document.getElementById('add-qty').value) || 1),
         pd: document.getElementById('add-pd').value.trim(),
         dwg: document.getElementById('add-dwg').value.trim() || '-',
         desc: document.getElementById('add-desc').value.trim() || '-',
-        date: new Date().toLocaleDateString('en-GB'),
+        date: prodDate,
         status: 'pending',
         note: ''
       };
       state.jobs.unshift(newJob);
+      state.selectedPlan = planId;
       saveState();
       closeModal('modal-add-job');
-      showToast(`เพิ่มงาน ${newJob.item} แล้ว`);
+      showToast(`เพิ่มงาน ${newJob.item} ในแผน ${label} แล้ว`);
       render();
     });
 
