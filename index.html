@@ -273,9 +273,20 @@
         <textarea id="detail-note" rows="3" placeholder="บันทึกปัญหาหรือรายละเอียดเพิ่มเติม..." class="w-full rounded-2xl border border-stone-200 bg-stone-50 p-3 text-sm text-stone-800 outline-none focus:border-forest focus:bg-white transition"></textarea>
       </div>
 
+      <!-- Delete confirmation box (inline, no alert/confirm) -->
+      <div id="detail-delete-confirm" class="mb-3 hidden rounded-2xl border border-rose-200 bg-rose-50 p-3 text-xs">
+        <p class="font-semibold text-rose-800">ยืนยันการลบรายการนี้?</p>
+        <p class="mt-0.5 text-rose-600">หากลบแล้วจะไม่สามารถกู้คืนได้</p>
+        <div class="mt-2.5 flex gap-2">
+          <button type="button" id="btn-cancel-delete" class="flex-1 rounded-xl border border-stone-200 bg-white py-2 font-semibold text-stone-600">ยกเลิก</button>
+          <button type="button" id="btn-confirm-delete" class="flex-1 rounded-xl bg-rose-600 py-2 font-semibold text-white">ยืนยันลบ</button>
+        </div>
+      </div>
+
       <div class="flex gap-2">
-        <button data-close="modal-job-detail" class="w-1/3 rounded-2xl border border-stone-200 py-3 text-sm font-semibold text-stone-600">ปิด</button>
-        <button id="btn-save-detail" class="w-2/3 rounded-2xl bg-forest py-3 text-sm font-semibold text-white active:scale-[0.99] transition">บันทึกผลตรวจ</button>
+        <button type="button" id="btn-delete-job" class="rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm font-semibold text-rose-600 active:scale-[0.99] transition">ลบ</button>
+        <button data-close="modal-job-detail" class="flex-1 rounded-2xl border border-stone-200 py-3 text-sm font-semibold text-stone-600">ปิด</button>
+        <button id="btn-save-detail" class="flex-1 rounded-2xl bg-forest py-3 text-sm font-semibold text-white active:scale-[0.99] transition">บันทึก</button>
       </div>
     </div>
   </div>
@@ -358,12 +369,13 @@
   </div>
 
   <script>
-    const STORAGE_KEY = 'coil_qc_checklist_multi_plan_v10';
+    const STORAGE_KEY = 'coil_qc_checklist_multi_plan_v11';
 
     const INITIAL_PLANS = [
       { id: 'D11-12-69', label: '11 ธ.ค. 2569 (D11-12-69)' },
       { id: 'D17-12-69', label: '17 ธ.ค. 2569 (D17-12-69)' },
-      { id: 'D23-12-69', label: '23 ธ.ค. 2569 (D23-12-69)' }
+      { id: 'D23-12-69', label: '23 ธ.ค. 2569 (D23-12-69)' },
+      { id: 'HISTORY', label: 'ใบตรวจย้อนหลัง (ตรวจแล้ว)' }
     ];
 
     const INITIAL_JOBS = [
@@ -371,11 +383,11 @@
       { id: 151, planId: 'D17-12-69', item: 'CPT18(7mm)-EMI', tag: 'EMI', qty: 144, pd: 'PD26012927', dwg: 'C4296-R4', desc: 'Cond.14.882"x19.488"x4R, 14F(LF/IGT)"ICE AIR"', date: '24/12/2026', status: 'done', note: 'ผ่าน (ACCEPTABLE) NG: 0% · Checker: ทิวากร (10:50 น.)' },
       { id: 152, planId: 'D17-12-69', item: 'AFE40FC-CAP-EMI', tag: 'EMI', qty: 100, pd: 'PD26012936', dwg: 'P40-S1R3', desc: 'PROCESS CAP.TUBE SET AFE40FC, 40FTC/AFE36FC,36FTC/AFE36FW,36FTW', date: '23/12/2026', status: 'done', note: 'ผ่าน (ACCEPTABLE) NG: 0% · Checker: ทิวากร (16:20 น.)' },
       { id: 153, planId: 'D17-12-69', item: 'CRSCC1618-EMI', tag: 'EMI', qty: 168, pd: 'PD26012929', dwg: 'C4318R3', desc: 'COND.14.882"x24"x4R, 14F(7mm./LF/IGT)', date: '23/12/2026', status: 'done', note: 'ผ่าน (ACCEPTABLE) OT · NG: 0% · Checker: ทิวากร (20:40 น.)' },
-      { id: 154, planId: 'D23-12-69', item: 'PF5660F-EMI', tag: 'EMI', qty: 20, pd: 'PD26012507', dwg: 'C4246-S1R0', desc: 'EVAP.35.55"x24"x3R, 18F(LF=COATED/IGT=7mm.)', date: '23/12/2026', status: 'done', note: 'ผ่าน (ACCEPTABLE) NG: 0% · Checker: ทิวากร (15:30 น.)' },
-      { id: 155, planId: 'D23-12-69', item: 'CRSCC1618-EMI', tag: 'EMI', qty: 40, pd: 'PD26011806', dwg: 'C4318R3', desc: 'COND.14.882"x24"x4R, 14F(7mm./LF/IGT)', date: '23/12/2026', status: 'done', note: 'ผ่าน (ACCEPTABLE) NG: 0% · Checker: ทิวากร (15:20 น.)' },
+      { id: 154, planId: 'HISTORY', item: 'PF5660F-EMI', tag: 'EMI', qty: 20, pd: 'PD26012507', dwg: 'C4246-S1R0', desc: 'EVAP.35.55"x24"x3R, 18F(LF=COATED/IGT=7mm.)', date: '23/12/2026', status: 'done', note: 'ผ่าน (ACCEPTABLE) NG: 0% · Checker: ทิวากร (15:30 น.)' },
+      { id: 155, planId: 'HISTORY', item: 'CRSCC1618-EMI', tag: 'EMI', qty: 40, pd: 'PD26011806', dwg: 'C4318R3', desc: 'COND.14.882"x24"x4R, 14F(7mm./LF/IGT)', date: '23/12/2026', status: 'done', note: 'ผ่าน (ACCEPTABLE) NG: 0% · Checker: ทิวากร (15:20 น.)' },
       { id: 156, planId: 'D17-12-69', item: 'AER3638D7-EMI', tag: 'EMI', qty: 72, pd: 'PD26012975', dwg: 'C3490-S1R8/S2', desc: 'COND.29.764x35.75/29.764x34.875/29.764x34,20F(LF/IGT=7mm)', date: '23/12/2026', status: 'done', note: 'ผ่าน (ACCEPTABLE) NG: 0% · Checker: ทิวากร (13:30 น.)' },
-      { id: 157, planId: 'D23-12-69', item: 'EER25MF-EMI', tag: 'EMI', qty: 50, pd: 'PD26012516', dwg: 'C4237-S1R1/-', desc: 'Evap.9.921"x40"x3R, 16F(LF=Coated/IGT=7mm)"', date: '23/12/2026', status: 'done', note: 'ผ่าน (ACCEPTABLE) NG: 0% · Checker: ทิวากร (08:20 น.)' },
-      { id: 158, planId: 'D23-12-69', item: 'E5RSK13F-EMI', tag: 'EMI', qty: 120, pd: 'PD26011808', dwg: 'C4339-S1R0', desc: 'EVAP.9.094"x26.875"x3R, 14F(LF/IGT) (COATED) ICE AIR', date: '22/12/2026', status: 'done', note: 'ผ่าน (ACCEPTABLE) OT · NG: 0% · Checker: ทิวากร (18:50 น.)' },
+      { id: 157, planId: 'HISTORY', item: 'EER25MF-EMI', tag: 'EMI', qty: 50, pd: 'PD26012516', dwg: 'C4237-S1R1/-', desc: 'Evap.9.921"x40"x3R, 16F(LF=Coated/IGT=7mm)"', date: '23/12/2026', status: 'done', note: 'ผ่าน (ACCEPTABLE) NG: 0% · Checker: ทิวากร (08:20 น.)' },
+      { id: 158, planId: 'HISTORY', item: 'E5RSK13F-EMI', tag: 'EMI', qty: 120, pd: 'PD26011808', dwg: 'C4339-S1R0', desc: 'EVAP.9.094"x26.875"x3R, 14F(LF/IGT) (COATED) ICE AIR', date: '22/12/2026', status: 'done', note: 'ผ่าน (ACCEPTABLE) OT · NG: 0% · Checker: ทิวากร (18:50 น.)' },
 
       // === รายการตรวจแล้ว (จากใบตรวจ QC 21-22/12/2569) ===
       { id: 141, planId: 'D11-12-69', item: 'EER3640MF-EMI', tag: 'EMI', qty: 50, pd: 'PD26012519', dwg: 'C4316-S1R1', desc: 'Evap.9.921"x64"x3R, 18F(LF=coated/IGT=7mm) ใช้คู่กับCDU.คอยล์ทองแดง', date: '22/12/2026', status: 'done', note: 'ผ่าน (ACCEPTABLE) NG: 0% · Checker: ทิวากร (15:00 น.)' },
@@ -384,59 +396,58 @@
       { id: 144, planId: 'D11-12-69', item: 'EER3640MF-EMI', tag: 'EMI', qty: 50, pd: 'PD26012517', dwg: 'C4316-S1R1', desc: 'Evap.9.921"x64"x3R, 18F(LF=coated/IGT=7mm) ใช้คู่กับCDU.คอยล์ทองแดง', date: '21/12/2026', status: 'done', note: 'ผ่าน (ACCEPTABLE) OT · NG: 0% · Checker: ทิวากร (18:00 น.)' },
       { id: 145, planId: 'D11-12-69', item: 'AER3638D7-EMI', tag: 'EMI', qty: 72, pd: 'PD26012515', dwg: 'C3490-S1R8/S2', desc: 'COND.29.764x35.75/29.764x34.875/29.764x34,20F(LF/IGT=7mm)', date: '21/12/2026', status: 'done', note: 'ผ่าน (ACCEPTABLE) OT · NG: 0% · Checker: ทิวากร (20:40 น.)' },
       { id: 146, planId: 'D17-12-69', item: 'CPT12-EMI', tag: 'EMI', qty: 48, pd: 'PD26012930', dwg: 'C4283-S1R5/S2', desc: 'Cond.14.882"x19.488"x3R, 14F(LF/IGT, 7mm.)"ICE AIR"', date: '21/12/2026', status: 'done', note: 'ผ่าน (ACCEPTABLE) OT · NG: 0% · Checker: ทิวากร (20:30 น.)' },
-      { id: 147, planId: 'D23-12-69', item: 'CPT12-EMI', tag: 'EMI', qty: 216, pd: 'PD26011802', dwg: 'C4283-S1R5/S2', desc: 'Cond.14.882"x19.488"x3R, 14F(LF/IGT, 7mm.)"ICE AIR"', date: '21/12/2026', status: 'done', note: 'ผ่าน (ACCEPTABLE) OT · NG: 0% · Checker: ทิวากร (20:20 น.)' },
-      { id: 148, planId: 'D23-12-69', item: 'CRSCC0913-EMI', tag: 'EMI', qty: 56, pd: 'PD26011805', dwg: 'C4317R2', desc: 'COND.14.882"x24"x3R, 14F(7mm/LF/IGT)', date: '21/12/2026', status: 'done', note: 'ผ่าน (ACCEPTABLE) OT · NG: 0% · Checker: ทิวากร (20:20 น.)' },
-      { id: 149, planId: 'D23-12-69', item: 'EER5460MF-EMI', tag: 'EMI', qty: 50, pd: 'PD26012521', dwg: 'C4244-S1R1/-', desc: 'Evap.9.921"x64"x3R, 18F(LF=coated/IGT=7mm)', date: '21/12/2026', status: 'done', note: 'ผ่าน (ACCEPTABLE) NG: 0% · Checker: ทิวากร (10:50 น.)' },
-      { id: 150, planId: 'D23-12-69', item: 'AER2530F(-6)-EMI', tag: 'EMI', qty: 72, pd: 'PD26012513', dwg: 'C4256-R0', desc: 'Cond.29.764"x33.375"/29.764"x32.5"x1R,18F(LF/IGT=7mm)', date: '21/12/2026', status: 'done', note: 'ผ่าน (ACCEPTABLE) NG: 0% · Checker: ทิวากร (15:10 น.)' },
+      { id: 147, planId: 'HISTORY', item: 'CPT12-EMI', tag: 'EMI', qty: 216, pd: 'PD26011802', dwg: 'C4283-S1R5/S2', desc: 'Cond.14.882"x19.488"x3R, 14F(LF/IGT, 7mm.)"ICE AIR"', date: '21/12/2026', status: 'done', note: 'ผ่าน (ACCEPTABLE) OT · NG: 0% · Checker: ทิวากร (20:20 น.)' },
+      { id: 148, planId: 'HISTORY', item: 'CRSCC0913-EMI', tag: 'EMI', qty: 56, pd: 'PD26011805', dwg: 'C4317R2', desc: 'COND.14.882"x24"x3R, 14F(7mm/LF/IGT)', date: '21/12/2026', status: 'done', note: 'ผ่าน (ACCEPTABLE) OT · NG: 0% · Checker: ทิวากร (20:20 น.)' },
+      { id: 149, planId: 'HISTORY', item: 'EER5460MF-EMI', tag: 'EMI', qty: 50, pd: 'PD26012521', dwg: 'C4244-S1R1/-', desc: 'Evap.9.921"x64"x3R, 18F(LF=coated/IGT=7mm)', date: '21/12/2026', status: 'done', note: 'ผ่าน (ACCEPTABLE) NG: 0% · Checker: ทิวากร (10:50 น.)' },
+      { id: 150, planId: 'HISTORY', item: 'AER2530F(-6)-EMI', tag: 'EMI', qty: 72, pd: 'PD26012513', dwg: 'C4256-R0', desc: 'Cond.29.764"x33.375"/29.764"x32.5"x1R,18F(LF/IGT=7mm)', date: '21/12/2026', status: 'done', note: 'ผ่าน (ACCEPTABLE) NG: 0% · Checker: ทิวากร (15:10 น.)' },
 
       // === รายการตรวจแล้ว (จากใบตรวจ QC 18-21/12/2569) ===
-      { id: 131, planId: 'D23-12-69', item: 'AER3638D7-EMI', tag: 'EMI', qty: 72, pd: 'PD26012514', dwg: 'C3490-S1R8/S2', desc: 'COND.29.764x35.75/29.764x34.875/29.764x34,20F(LF/IGT=7mm)', date: '21/12/2026', status: 'done', note: 'ผ่าน (ACCEPTABLE) NG: 0% · Checker: ทิวากร (08:30 น.)' },
-      { id: 132, planId: 'D23-12-69', item: 'EPT0912F-EMI', tag: 'EMI', qty: 64, pd: 'PD26011809', dwg: 'C4310-S1R1', desc: 'Evap.9.094"x26.875"x3R, 14F(LF/IGT,7mm./COATED)"ICE AIR"', date: '19/12/2026', status: 'done', note: 'ผ่าน (ACCEPTABLE) OT · NG: 0% · Checker: ทิวากร (20:50 น.)' },
-      { id: 133, planId: 'D23-12-69', item: 'EPT1618F-EMI', tag: 'EMI', qty: 80, pd: 'PD26011810', dwg: 'C4311-S1R0', desc: 'Evap.9.921"x26.875"x3R, 14F(LF/IGT,7mm./COATED)"ICE AIR"', date: '19/12/2026', status: 'done', note: 'ผ่าน (ACCEPTABLE) OT · NG: 0% · Checker: ทิวากร (18:00 น.)' },
-      { id: 134, planId: 'D23-12-69', item: 'ERSCC1618F-EMI', tag: 'EMI', qty: 40, pd: 'PD26011812', dwg: 'C4320-S1R0', desc: 'Evap.9.921"x26.875"x3R, 14F(LF/IGT,7mm./COATED) "ICE AIR"', date: '19/12/2026', status: 'done', note: 'ผ่าน (ACCEPTABLE) NG: 0% · Checker: ทิวากร (08:50 น.)' },
-      { id: 135, planId: 'D23-12-69', item: 'WFG1824C1-EMI', tag: 'EMI', qty: 50, pd: 'PD26012265', dwg: 'C4365-S1R0/S2', desc: 'MODIFIED WFG18-24 IN-OUT DIRECT EXPAN.COIL TO CHILLED WATER(COSMO Gree)', date: '19/12/2026', status: 'done', note: 'ผ่าน (ACCEPTABLE) NG: 0% · Checker: ทิวากร (14:30 น.)' },
-      { id: 136, planId: 'D23-12-69', item: 'EER4448MF-EMI', tag: 'EMI', qty: 50, pd: 'PD26012520', dwg: 'C4321-S1R1', desc: 'Evap.9.921"x64"x3R, 18F(LF=coated/IGT=7mm) คู่กับCDU.คอยล์ทองแดง', date: '19/12/2026', status: 'done', note: 'ผ่าน (ACCEPTABLE) NG: 0% · Checker: ทิวากร (14:50 น.)' },
-      { id: 137, planId: 'D23-12-69', item: 'AER18D7-EMI', tag: 'EMI', qty: 18, pd: 'PD26012512', dwg: 'C3324-R7', desc: 'Cond.23.976"x29.5/23.976"x28.625",20F(LF/IGT=7mm)', date: '19/12/2026', status: 'done', note: 'ผ่าน (ACCEPTABLE) NG: 0% · Checker: ทิวากร (10:20 น.)' },
-      { id: 138, planId: 'D23-12-69', item: 'PF120M(410)-EMI', tag: 'EMI', qty: 20, pd: 'PD26012416', dwg: 'C3962-S1R2/-', desc: 'x2R/34"x35"x1R/14F(LF=COATED/IGT)', date: '19/12/2026', status: 'done', note: 'ผ่าน (ACCEPTABLE) NG: 0% · Checker: ทิวากร (14:00 น.)' },
-      { id: 139, planId: 'D23-12-69', item: 'AR5660M-EMI', tag: 'EMI', qty: 54, pd: 'PD26012267', dwg: 'C3824-R4', desc: 'Cond.43.82"x33.25"/43.82"x32.375"/43.82"x31.5"x1R,18F(CF/IGT)', date: '19/12/2026', status: 'done', note: 'ผ่าน (ACCEPTABLE) NG: 0% · Checker: ทิวากร (08:20 น.)' },
-      { id: 140, planId: 'D23-12-69', item: 'SLG12/PC-NKH', tag: 'NKH', qty: 100, pd: 'PD26013182', dwg: 'C4203-S1R0/S2R0', desc: 'COND.20x27.75"x1R,16F(CF/PT) (COATED)', date: '18/12/2026', status: 'done', note: 'ผ่าน (ACCEPTABLE) OT · NG: 0% · Checker: ทิวากร (18:40 น.)' },
+      { id: 131, planId: 'HISTORY', item: 'AER3638D7-EMI', tag: 'EMI', qty: 72, pd: 'PD26012514', dwg: 'C3490-S1R8/S2', desc: 'COND.29.764x35.75/29.764x34.875/29.764x34,20F(LF/IGT=7mm)', date: '21/12/2026', status: 'done', note: 'ผ่าน (ACCEPTABLE) NG: 0% · Checker: ทิวากร (08:30 น.)' },
+      { id: 132, planId: 'HISTORY', item: 'EPT0912F-EMI', tag: 'EMI', qty: 64, pd: 'PD26011809', dwg: 'C4310-S1R1', desc: 'Evap.9.094"x26.875"x3R, 14F(LF/IGT,7mm./COATED)"ICE AIR"', date: '19/12/2026', status: 'done', note: 'ผ่าน (ACCEPTABLE) OT · NG: 0% · Checker: ทิวากร (20:50 น.)' },
+      { id: 133, planId: 'HISTORY', item: 'EPT1618F-EMI', tag: 'EMI', qty: 80, pd: 'PD26011810', dwg: 'C4311-S1R0', desc: 'Evap.9.921"x26.875"x3R, 14F(LF/IGT,7mm./COATED)"ICE AIR"', date: '19/12/2026', status: 'done', note: 'ผ่าน (ACCEPTABLE) OT · NG: 0% · Checker: ทิวากร (18:00 น.)' },
+      { id: 134, planId: 'HISTORY', item: 'ERSCC1618F-EMI', tag: 'EMI', qty: 40, pd: 'PD26011812', dwg: 'C4320-S1R0', desc: 'Evap.9.921"x26.875"x3R, 14F(LF/IGT,7mm./COATED) "ICE AIR"', date: '19/12/2026', status: 'done', note: 'ผ่าน (ACCEPTABLE) NG: 0% · Checker: ทิวากร (08:50 น.)' },
+      { id: 135, planId: 'HISTORY', item: 'WFG1824C1-EMI', tag: 'EMI', qty: 50, pd: 'PD26012265', dwg: 'C4365-S1R0/S2', desc: 'MODIFIED WFG18-24 IN-OUT DIRECT EXPAN.COIL TO CHILLED WATER(COSMO Gree)', date: '19/12/2026', status: 'done', note: 'ผ่าน (ACCEPTABLE) NG: 0% · Checker: ทิวากร (14:30 น.)' },
+      { id: 136, planId: 'HISTORY', item: 'EER4448MF-EMI', tag: 'EMI', qty: 50, pd: 'PD26012520', dwg: 'C4321-S1R1', desc: 'Evap.9.921"x64"x3R, 18F(LF=coated/IGT=7mm) คู่กับCDU.คอยล์ทองแดง', date: '19/12/2026', status: 'done', note: 'ผ่าน (ACCEPTABLE) NG: 0% · Checker: ทิวากร (14:50 น.)' },
+      { id: 137, planId: 'HISTORY', item: 'AER18D7-EMI', tag: 'EMI', qty: 18, pd: 'PD26012512', dwg: 'C3324-R7', desc: 'Cond.23.976"x29.5/23.976"x28.625",20F(LF/IGT=7mm)', date: '19/12/2026', status: 'done', note: 'ผ่าน (ACCEPTABLE) NG: 0% · Checker: ทิวากร (10:20 น.)' },
+      { id: 138, planId: 'HISTORY', item: 'PF120M(410)-EMI', tag: 'EMI', qty: 20, pd: 'PD26012416', dwg: 'C3962-S1R2/-', desc: 'x2R/34"x35"x1R/14F(LF=COATED/IGT)', date: '19/12/2026', status: 'done', note: 'ผ่าน (ACCEPTABLE) NG: 0% · Checker: ทิวากร (14:00 น.)' },
+      { id: 139, planId: 'HISTORY', item: 'AR5660M-EMI', tag: 'EMI', qty: 54, pd: 'PD26012267', dwg: 'C3824-R4', desc: 'Cond.43.82"x33.25"/43.82"x32.375"/43.82"x31.5"x1R,18F(CF/IGT)', date: '19/12/2026', status: 'done', note: 'ผ่าน (ACCEPTABLE) NG: 0% · Checker: ทิวากร (08:20 น.)' },
+      { id: 140, planId: 'HISTORY', item: 'SLG12/PC-NKH', tag: 'NKH', qty: 100, pd: 'PD26013182', dwg: 'C4203-S1R0/S2R0', desc: 'COND.20x27.75"x1R,16F(CF/PT) (COATED)', date: '18/12/2026', status: 'done', note: 'ผ่าน (ACCEPTABLE) OT · NG: 0% · Checker: ทิวากร (18:40 น.)' },
 
       // === รายการตรวจแล้ว (จากใบตรวจ QC 17-18/12/2569) ===
-      { id: 121, planId: 'D23-12-69', item: 'EER25MF-EMI', tag: 'EMI', qty: 50, pd: 'PD26012254', dwg: 'C4237-S1R1/-', desc: 'Evap.9.921"x40"x3R, 16F(LF=Coated/IGT=7mm)', date: '18/12/2026', status: 'done', note: 'ผ่าน (ACCEPTABLE) OT · NG: 0% · Checker: ทิวากร (18:10 น.)' },
-      { id: 122, planId: 'D23-12-69', item: 'AER60F(-13)-EMI', tag: 'EMI', qty: 18, pd: 'PD26012526', dwg: 'C4259-R0', desc: 'Cond.43.82"x33.25"/43.82"x32.375"/43.82"x31.5"x1R, 18F(CF/IGT=7mm)', date: '18/12/2026', status: 'done', note: 'ผ่าน (ACCEPTABLE) NG: 0% · Checker: ทิวากร (16:20 น.)' },
-      { id: 123, planId: 'D23-12-69', item: 'EER12MF-EMI', tag: 'EMI', qty: 40, pd: 'PD26012253', dwg: 'C4235-S1R1/-', desc: 'Evap.9.921"x30"x2R, 18F(LF=coated/IGT=7mm)', date: '18/12/2026', status: 'done', note: 'ผ่าน (ACCEPTABLE) NG: 0% · Checker: ทิวากร (11:30 น.)' },
-      { id: 124, planId: 'D23-12-69', item: 'AER40D7-EMI', tag: 'EMI', qty: 36, pd: 'PD26012511', dwg: 'C3491-R10', desc: 'Cond.43.82"x33.5"/43.82"x32.625", 20F(CF/IGT=7mm)', date: '18/12/2026', status: 'done', note: 'ผ่าน (ACCEPTABLE) NG: 0% · Checker: ทิวากร (10:10 น.)' },
-      { id: 125, planId: 'D23-12-69', item: 'UVE3640F-EMI', tag: 'EMI', qty: 30, pd: 'PD26012258', dwg: 'C4006-S1R6/-', desc: 'Evap.9.921"x64"x3R, 18F(LF=coated/IGT=7mm)', date: '18/12/2026', status: 'done', note: 'ผ่าน (ACCEPTABLE) NG: 0% · Checker: ทิวากร (08:20 น.)' },
-      { id: 126, planId: 'D23-12-69', item: 'EER3640MF-EMI', tag: 'EMI', qty: 50, pd: 'PD26012412', dwg: 'C4316-S1R1', desc: 'Evap.9.921"x64"x3R, 18F(LF=coated/IGT=7mm) ใช้คู่กับCDU.คอยล์ทองแดง', date: '18/12/2026', status: 'done', note: 'ผ่าน (ACCEPTABLE) OT · NG: 0% · Checker: ทิวากร (21:10 น.)' },
+      { id: 121, planId: 'HISTORY', item: 'EER25MF-EMI', tag: 'EMI', qty: 50, pd: 'PD26012254', dwg: 'C4237-S1R1/-', desc: 'Evap.9.921"x40"x3R, 16F(LF=Coated/IGT=7mm)', date: '18/12/2026', status: 'done', note: 'ผ่าน (ACCEPTABLE) OT · NG: 0% · Checker: ทิวากร (18:10 น.)' },
+      { id: 122, planId: 'HISTORY', item: 'AER60F(-13)-EMI', tag: 'EMI', qty: 18, pd: 'PD26012526', dwg: 'C4259-R0', desc: 'Cond.43.82"x33.25"/43.82"x32.375"/43.82"x31.5"x1R, 18F(CF/IGT=7mm)', date: '18/12/2026', status: 'done', note: 'ผ่าน (ACCEPTABLE) NG: 0% · Checker: ทิวากร (16:20 น.)' },
+      { id: 123, planId: 'HISTORY', item: 'EER12MF-EMI', tag: 'EMI', qty: 40, pd: 'PD26012253', dwg: 'C4235-S1R1/-', desc: 'Evap.9.921"x30"x2R, 18F(LF=coated/IGT=7mm)', date: '18/12/2026', status: 'done', note: 'ผ่าน (ACCEPTABLE) NG: 0% · Checker: ทิวากร (11:30 น.)' },
+      { id: 124, planId: 'HISTORY', item: 'AER40D7-EMI', tag: 'EMI', qty: 36, pd: 'PD26012511', dwg: 'C3491-R10', desc: 'Cond.43.82"x33.5"/43.82"x32.625", 20F(CF/IGT=7mm)', date: '18/12/2026', status: 'done', note: 'ผ่าน (ACCEPTABLE) NG: 0% · Checker: ทิวากร (10:10 น.)' },
+      { id: 125, planId: 'HISTORY', item: 'UVE3640F-EMI', tag: 'EMI', qty: 30, pd: 'PD26012258', dwg: 'C4006-S1R6/-', desc: 'Evap.9.921"x64"x3R, 18F(LF=coated/IGT=7mm)', date: '18/12/2026', status: 'done', note: 'ผ่าน (ACCEPTABLE) NG: 0% · Checker: ทิวากร (08:20 น.)' },
+      { id: 126, planId: 'HISTORY', item: 'EER3640MF-EMI', tag: 'EMI', qty: 50, pd: 'PD26012412', dwg: 'C4316-S1R1', desc: 'Evap.9.921"x64"x3R, 18F(LF=coated/IGT=7mm) ใช้คู่กับCDU.คอยล์ทองแดง', date: '18/12/2026', status: 'done', note: 'ผ่าน (ACCEPTABLE) OT · NG: 0% · Checker: ทิวากร (21:10 น.)' },
       { id: 127, planId: 'D11-12-69', item: 'YY60/2-FIN', tag: 'FIN', qty: 10, pd: 'PD26012922', dwg: 'C2810-S1R2/S2R', desc: 'Cond.42"x37.5"/24"x36.375"x1R, 14F(CF/PT) FINNIC', date: '17/12/2026', status: 'done', note: 'ผ่าน (ACCEPTABLE) OT · NG: 0% · Checker: ทิวากร (20:40 น.)' },
-      { id: 128, planId: 'D23-12-69', item: 'PFR5460F-EMI', tag: 'EMI', qty: 5, pd: 'PD26012508', dwg: 'C4285-S1R0', desc: 'EVAP.35.55"x24"x3R, 18F(LF=COATED/IGT=7mm.)', date: '17/12/2026', status: 'done', note: 'ผ่าน (ACCEPTABLE) NG: 0% · Checker: ทิวากร (16:40 น.)' },
+      { id: 128, planId: 'HISTORY', item: 'PFR5460F-EMI', tag: 'EMI', qty: 5, pd: 'PD26012508', dwg: 'C4285-S1R0', desc: 'EVAP.35.55"x24"x3R, 18F(LF=COATED/IGT=7mm.)', date: '17/12/2026', status: 'done', note: 'ผ่าน (ACCEPTABLE) NG: 0% · Checker: ทิวากร (16:40 น.)' },
       { id: 129, planId: 'D11-12-69', item: 'YY38/2-FIN', tag: 'FIN', qty: 10, pd: 'PD26012923', dwg: 'C2805-S1R1/S2', desc: 'Cond.42"x37.25"x1R, 16F(CF/PT)(COATED)FINNIC', date: '17/12/2026', status: 'done', note: 'ผ่าน (ACCEPTABLE) NG: 0% · Checker: ทิวากร (15:10 น.)' },
-      { id: 130, planId: 'D23-12-69', item: 'EER3640MF-EMI', tag: 'EMI', qty: 50, pd: 'PD26012411', dwg: 'C4316-S1R1', desc: 'Evap.9.921"x64"x3R, 18F(LF=coated/IGT=7mm) ใช้คู่กับCDU.คอยล์ทองแดง', date: '17/12/2026', status: 'done', note: 'ผ่าน (ACCEPTABLE) NG: 0% · Checker: ทิวากร (14:50 น.)' },
+      { id: 130, planId: 'HISTORY', item: 'EER3640MF-EMI', tag: 'EMI', qty: 50, pd: 'PD26012411', dwg: 'C4316-S1R1', desc: 'Evap.9.921"x64"x3R, 18F(LF=coated/IGT=7mm) ใช้คู่กับCDU.คอยล์ทองแดง', date: '17/12/2026', status: 'done', note: 'ผ่าน (ACCEPTABLE) NG: 0% · Checker: ทิวากร (14:50 น.)' },
 
       // === รายการตรวจแล้ว (จากใบตรวจ QC 12-15/12/2569) ===
-      { id: 111, planId: 'D23-12-69', item: 'AER3638D7-EMI', tag: 'EMI', qty: 72, pd: 'PD26012413', dwg: 'C3490-S1R8/S2', desc: 'COND.29.764x35.75/29.764x34.875/29.764x34,20F(LF/IGT=7mm)', date: '15/12/2026', status: 'done', note: 'ผ่าน (ACCEPTABLE) NG: 0% · Checker: ทิวากร (08:20 น.)' },
-      { id: 112, planId: 'D23-12-69', item: 'EDW1446LH-ORS', tag: 'ORS', qty: 4, pd: 'PD26011422', dwg: 'C2925-S1R3/S2R', desc: 'Water.27x53.937"x6R, 11F(CF/PT) Orris', date: '14/12/2026', status: 'done', note: 'ผ่าน (ACCEPTABLE) OT · NG: 0% · Checker: ทิวากร (21:10 น.)' },
+      { id: 111, planId: 'HISTORY', item: 'AER3638D7-EMI', tag: 'EMI', qty: 72, pd: 'PD26012413', dwg: 'C3490-S1R8/S2', desc: 'COND.29.764x35.75/29.764x34.875/29.764x34,20F(LF/IGT=7mm)', date: '15/12/2026', status: 'done', note: 'ผ่าน (ACCEPTABLE) NG: 0% · Checker: ทิวากร (08:20 น.)' },
+      { id: 112, planId: 'HISTORY', item: 'EDW1446LH-ORS', tag: 'ORS', qty: 4, pd: 'PD26011422', dwg: 'C2925-S1R3/S2R', desc: 'Water.27x53.937"x6R, 11F(CF/PT) Orris', date: '14/12/2026', status: 'done', note: 'ผ่าน (ACCEPTABLE) OT · NG: 0% · Checker: ทิวากร (21:10 น.)' },
       { id: 113, planId: 'D11-12-69', item: 'CG60F-EMI', tag: 'EMI', qty: 5, pd: 'PD26012925', dwg: 'C4109-S1R0/S2', desc: 'MODIFIED CFG40F ADD CAP TUBE +FLARE NUT=1/2" TO INLET', date: '14/12/2026', status: 'done', note: 'ผ่าน (ACCEPTABLE) OT · NG: 0% · Checker: ทิวากร (18:40 น.)' },
-      { id: 114, planId: 'D23-12-69', item: 'PF120M(410)-EMI', tag: 'EMI', qty: 8, pd: 'PD26011800', dwg: 'C3962-S1R2/-', desc: 'x2R/34"x35"x1R/14F(LF=COATED/IGT)', date: '14/12/2026', status: 'done', note: 'ผ่าน (ACCEPTABLE) NG: 0% · Checker: ทิวากร (15:00 น.)' },
+      { id: 114, planId: 'HISTORY', item: 'PF120M(410)-EMI', tag: 'EMI', qty: 8, pd: 'PD26011800', dwg: 'C3962-S1R2/-', desc: 'x2R/34"x35"x1R/14F(LF=COATED/IGT)', date: '14/12/2026', status: 'done', note: 'ผ่าน (ACCEPTABLE) NG: 0% · Checker: ทิวากร (15:00 น.)' },
       { id: 115, planId: 'D11-12-69', item: 'MZ18-FIN', tag: 'FIN', qty: 30, pd: 'PD26012920', dwg: 'C203-S1R2/S2R2', desc: 'Cond.22"x27.75"/8"x26.625"x1R, 14F(CF/PT) (COATED) FINNIC', date: '14/12/2026', status: 'done', note: 'ผ่าน (ACCEPTABLE) NG: 0% · Checker: ทิวากร (15:10 น.)' },
-      { id: 116, planId: 'D23-12-69', item: 'AER60F(-13)-EMI', tag: 'EMI', qty: 36, pd: 'PD26012263', dwg: 'C4259-R0', desc: 'Cond.43.82"x33.25"/43.82"x32.375"/43.82"x31.5"x1R, 18F(CF/IGT=7mm)', date: '14/12/2026', status: 'done', note: 'ผ่าน (ACCEPTABLE) NG: 0% · Checker: ทิวากร (10:40 น.)' },
-      { id: 117, planId: 'D23-12-69', item: 'EER30MF-EMI', tag: 'EMI', qty: 50, pd: 'PD26012255', dwg: 'C4238-S1R1/-', desc: 'Evap.9.921"x64"x2R, 20F(LF=COATED/IGT=7mm)', date: '14/12/2026', status: 'done', note: 'ผ่าน (ACCEPTABLE) NG: 0% · Checker: ทิวากร (09:00 น.)' },
-      { id: 118, planId: 'D23-12-69', item: 'AVE40FU(-12)-EMI', tag: 'EMI', qty: 18, pd: 'PD26012262', dwg: 'C4305-S1R2', desc: 'Cond.29.764"x35.75"/29.764"x34.875"/29.764"x34"x1R, 20F(LF/IGT=7mm)', date: '12/12/2026', status: 'done', note: 'ผ่าน (ACCEPTABLE) NG: 0% · Checker: ทิวากร (15:50 น.)' },
-      { id: 119, planId: 'D23-12-69', item: 'EW846LH-ORS', tag: 'ORS', qty: 8, pd: 'PD26011446', dwg: 'C2746-S1R4/S2R', desc: 'Water.17x53.543"x6R, 11F(LF/PT)Orris', date: '12/12/2026', status: 'done', note: 'ผ่าน (ACCEPTABLE) NG: 0% · Checker: ทิวากร (11:00 น.)' },
-      { id: 120, planId: 'D23-12-69', item: 'AER30D7-EMI', tag: 'EMI', qty: 54, pd: 'PD26012260', dwg: 'C3499-R7', desc: 'Cond.29.764"x33.375"/29.764"x32.50", 18F(LF/IGT=7mm)', date: '12/12/2026', status: 'done', note: 'ผ่าน (ACCEPTABLE) NG: 0% · Checker: ทิวากร (10:40 น.)' },
+      { id: 116, planId: 'HISTORY', item: 'AER60F(-13)-EMI', tag: 'EMI', qty: 36, pd: 'PD26012263', dwg: 'C4259-R0', desc: 'Cond.43.82"x33.25"/43.82"x32.375"/43.82"x31.5"x1R, 18F(CF/IGT=7mm)', date: '14/12/2026', status: 'done', note: 'ผ่าน (ACCEPTABLE) NG: 0% · Checker: ทิวากร (10:40 น.)' },
+      { id: 117, planId: 'HISTORY', item: 'EER30MF-EMI', tag: 'EMI', qty: 50, pd: 'PD26012255', dwg: 'C4238-S1R1/-', desc: 'Evap.9.921"x64"x2R, 20F(LF=COATED/IGT=7mm)', date: '14/12/2026', status: 'done', note: 'ผ่าน (ACCEPTABLE) NG: 0% · Checker: ทิวากร (09:00 น.)' },
+      { id: 118, planId: 'HISTORY', item: 'AVE40FU(-12)-EMI', tag: 'EMI', qty: 18, pd: 'PD26012262', dwg: 'C4305-S1R2', desc: 'Cond.29.764"x35.75"/29.764"x34.875"/29.764"x34"x1R, 20F(LF/IGT=7mm)', date: '12/12/2026', status: 'done', note: 'ผ่าน (ACCEPTABLE) NG: 0% · Checker: ทิวากร (15:50 น.)' },
+      { id: 119, planId: 'HISTORY', item: 'EW846LH-ORS', tag: 'ORS', qty: 8, pd: 'PD26011446', dwg: 'C2746-S1R4/S2R', desc: 'Water.17x53.543"x6R, 11F(LF/PT)Orris', date: '12/12/2026', status: 'done', note: 'ผ่าน (ACCEPTABLE) NG: 0% · Checker: ทิวากร (11:00 น.)' },
+      { id: 120, planId: 'HISTORY', item: 'AER30D7-EMI', tag: 'EMI', qty: 54, pd: 'PD26012260', dwg: 'C3499-R7', desc: 'Cond.29.764"x33.375"/29.764"x32.50", 18F(LF/IGT=7mm)', date: '12/12/2026', status: 'done', note: 'ผ่าน (ACCEPTABLE) NG: 0% · Checker: ทิวากร (10:40 น.)' },
 
       // === รายการตรวจแล้ว (จากใบตรวจ QC 15-17/12/2569) ===
-      { id: 101, planId: 'D23-12-69', item: 'KBN120-EMI', tag: 'EMI', qty: 20, pd: 'PD26012506', dwg: 'C2580R6', desc: 'Cond.36x98"/36"x94.625", 14F(CF/PT)', date: '17/12/2026', status: 'done', note: 'ผ่าน (ACCEPTABLE) NG: 0% · Checker: ทิวากร (15:20 น.)' },
-      { id: 102, planId: 'D23-12-69', item: 'AR4448D7-EMI', tag: 'EMI', qty: 18, pd: 'PD26012510', dwg: 'C3415-R10', desc: 'Cond.43.82x33.5"/43.82"x32.625"x1R,20F(CF/IGT=7mm)', date: '17/12/2026', status: 'done', note: 'ผ่าน (ACCEPTABLE) NG: 0% · Checker: ทิวากร (13:40 น.)' },
+      { id: 101, planId: 'HISTORY', item: 'KBN120-EMI', tag: 'EMI', qty: 20, pd: 'PD26012506', dwg: 'C2580R6', desc: 'Cond.36x98"/36"x94.625", 14F(CF/PT)', date: '17/12/2026', status: 'done', note: 'ผ่าน (ACCEPTABLE) NG: 0% · Checker: ทิวากร (15:20 น.)' },
+      { id: 102, planId: 'HISTORY', item: 'AR4448D7-EMI', tag: 'EMI', qty: 18, pd: 'PD26012510', dwg: 'C3415-R10', desc: 'Cond.43.82x33.5"/43.82"x32.625"x1R,20F(CF/IGT=7mm)', date: '17/12/2026', status: 'done', note: 'ผ่าน (ACCEPTABLE) NG: 0% · Checker: ทิวากร (13:40 น.)' },
       { id: 103, planId: 'D11-12-69', item: 'MSYKT09VF(7mm)-SCT', tag: 'SCT', qty: 10, pd: 'PD26012919', dwg: 'C4379-S1R0/S2', desc: 'Cond.16.535"x23.875"x1R, 14F (CF/IGT/7mm.) SANGCHUTO', date: '17/12/2026', status: 'done', note: 'ผ่าน (ACCEPTABLE) NG: 0% · Checker: ทิวากร (14:00 น.)' },
-      { id: 104, planId: 'D23-12-69', item: 'UVE25F-EMI', tag: 'EMI', qty: 30, pd: 'PD26012257', dwg: 'C4004-S1R5/-', desc: 'Evap.9.921"x40"x3R, 16F(LF=coated/IGT=7mm)', date: '17/12/2026', status: 'done', note: 'ผ่าน (ACCEPTABLE) NG: 0% · Checker: ทิวากร (11:40 น.)' },
-      { id: 105, planId: 'D23-12-69', item: 'FC400(3+1)LR-ORS', tag: 'ORS', qty: 20, pd: 'PD26011447', dwg: 'C2145-S1R6/S2R', desc: 'Water.8x27"x4R, 12F(LF/PT)', date: '17/12/2026', status: 'done', note: 'ผ่าน (ACCEPTABLE) NG: 0% · Checker: ทิวากร (08:40 น.)' },
-      { id: 106, planId: 'D23-12-69', item: 'AER3638D7-EMI', tag: 'EMI', qty: 72, pd: 'PD26012414', dwg: 'C3490-S1R8/S2', desc: 'Cond.29.764x35.75/29.764x34.875/29.764x34,20F(LF/IGT=7mm)', date: '17/12/2026', status: 'done', note: 'ผ่าน (ACCEPTABLE) NG: 0% · Checker: ทิวากร (08:20 น.)' },
-      { id: 107, planId: 'D23-12-69', item: 'EER3640MF-EMI', tag: 'EMI', qty: 50, pd: 'PD26012256', dwg: 'C4316-S1R1', desc: 'Evap.9.921"x64"x3R, 18F(LF=coated/IGT=7mm) ใช้คู่กับCDU.คอยล์ทองแดง', date: '15/12/2026', status: 'done', note: 'ผ่าน (ACCEPTABLE) OT · NG: 0% · Checker: ทิวากร (19:10 น.)' },
+      { id: 104, planId: 'HISTORY', item: 'UVE25F-EMI', tag: 'EMI', qty: 30, pd: 'PD26012257', dwg: 'C4004-S1R5/-', desc: 'Evap.9.921"x40"x3R, 16F(LF=coated/IGT=7mm)', date: '17/12/2026', status: 'done', note: 'ผ่าน (ACCEPTABLE) NG: 0% · Checker: ทิวากร (11:40 น.)' },
+      { id: 105, planId: 'HISTORY', item: 'FC400(3+1)LR-ORS', tag: 'ORS', qty: 20, pd: 'PD26011447', dwg: 'C2145-S1R6/S2R', desc: 'Water.8x27"x4R, 12F(LF/PT)', date: '17/12/2026', status: 'done', note: 'ผ่าน (ACCEPTABLE) NG: 0% · Checker: ทิวากร (08:40 น.)' },
+      { id: 106, planId: 'HISTORY', item: 'AER3638D7-EMI', tag: 'EMI', qty: 72, pd: 'PD26012414', dwg: 'C3490-S1R8/S2', desc: 'Cond.29.764x35.75/29.764x34.875/29.764x34,20F(LF/IGT=7mm)', date: '17/12/2026', status: 'done', note: 'ผ่าน (ACCEPTABLE) NG: 0% · Checker: ทิวากร (08:20 น.)' },
+      { id: 107, planId: 'HISTORY', item: 'EER3640MF-EMI', tag: 'EMI', qty: 50, pd: 'PD26012256', dwg: 'C4316-S1R1', desc: 'Evap.9.921"x64"x3R, 18F(LF=coated/IGT=7mm) ใช้คู่กับCDU.คอยล์ทองแดง', date: '15/12/2026', status: 'done', note: 'ผ่าน (ACCEPTABLE) OT · NG: 0% · Checker: ทิวากร (19:10 น.)' },
       { id: 108, planId: 'D11-12-69', item: 'MZ37-FIN', tag: 'FIN', qty: 40, pd: 'PD26012921', dwg: 'C662-S1R4/S2R2', desc: 'Cond.26"x34.375"/26"x33.25"x1R, 16F(CF/PT)(COATED) FINNIC', date: '15/12/2026', status: 'done', note: 'ผ่าน (ACCEPTABLE) NG: 0% · Checker: ทิวากร (14:20 น.)' },
-      { id: 109, planId: 'D23-12-69', item: 'UFE40F(-4)-EMI', tag: 'EMI', qty: 20, pd: 'PD26012415', dwg: 'C4295-S1R0/-', desc: 'Evap.9.921"x64"x3R, 18F(LF=coated/IGT=7mm)', date: '15/12/2026', status: 'done', note: 'ผ่าน (ACCEPTABLE) NG: 0% · Checker: ทิวากร (11:30 น.)' },
-      { id: 110, planId: 'D23-12-69', item: 'S07-CS-EER30F-EMI', tag: 'EMI', qty: 1, pd: 'PD26012989', dwg: 'C3788R5', desc: 'CAP TUBE SET FOR EER30F, UFE30F, UFE30FBC (ITEM 6+7)', date: '15/12/2026', status: 'done', note: 'ผ่าน (ACCEPTABLE) NG: 0% · Checker: ทิวากร (10:50 น.)' },
-
+      { id: 109, planId: 'HISTORY', item: 'UFE40F(-4)-EMI', tag: 'EMI', qty: 20, pd: 'PD26012415', dwg: 'C4295-S1R0/-', desc: 'Evap.9.921"x64"x3R, 18F(LF=coated/IGT=7mm)', date: '15/12/2026', status: 'done', note: 'ผ่าน (ACCEPTABLE) NG: 0% · Checker: ทิวากร (11:30 น.)' },
+      { id: 110, planId: 'HISTORY', item: 'S07-CS-EER30F-EMI', tag: 'EMI', qty: 1, pd: 'PD26012989', dwg: 'C3788R5', desc: 'CAP TUBE SET FOR EER30F, UFE30F, UFE30FBC (ITEM 6+7)', date: '15/12/2026', status: 'done', note: 'ผ่าน (ACCEPTABLE) NG: 0% · Checker: ทิวากร (10:50 น.)' },
       // === รายการยังไม่ตรวจ: เฉพาะรุ่นในแผนงานที่ยังไม่มีใบตรวจ ===
       // แผน D17-12-69 (เหลือ 14 งาน)
       { id: 301, planId: 'D17-12-69', item: 'BR4448F-EMI', tag: 'EMI', qty: 1, pd: 'PD26012988', dwg: 'C4266S1R1', desc: 'Evap.8"x57.5"x3R, 14F(LF/IGT) (COATED)', date: '15/01/2027', status: 'pending', note: '' },
@@ -962,6 +973,7 @@
       document.getElementById('detail-dwg').textContent = job.dwg || '-';
       document.getElementById('detail-desc').textContent = job.desc || '-';
       document.getElementById('detail-note').value = job.note || '';
+      document.getElementById('detail-delete-confirm').classList.add('hidden');
 
       renderDetailStatusButtons();
       openModal('modal-job-detail');
@@ -1067,6 +1079,24 @@
       saveState();
       closeModal('modal-job-detail');
       showToast('บันทึกผลตรวจเรียบร้อย');
+      render();
+    });
+
+    document.getElementById('btn-delete-job').addEventListener('click', () => {
+      document.getElementById('detail-delete-confirm').classList.remove('hidden');
+    });
+
+    document.getElementById('btn-cancel-delete').addEventListener('click', () => {
+      document.getElementById('detail-delete-confirm').classList.add('hidden');
+    });
+
+    document.getElementById('btn-confirm-delete').addEventListener('click', () => {
+      const idx = state.jobs.findIndex(j => j.id === state.editingJobId);
+      if (idx === -1) return;
+      const removed = state.jobs.splice(idx, 1)[0];
+      saveState();
+      closeModal('modal-job-detail');
+      showToast(`ลบงาน ${removed.item} แล้ว`);
       render();
     });
 
