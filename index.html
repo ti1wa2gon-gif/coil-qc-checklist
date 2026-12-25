@@ -297,7 +297,13 @@
       <h3 class="mb-4 text-lg font-bold text-stone-900">เพิ่มงานใหม่ในเช็คลิสต์</h3>
       <form id="form-add-job" class="space-y-3">
         <div>
-          <label class="mb-1 block text-xs font-semibold text-stone-600">รหัสสินค้า (Item No.) *</label>
+          <div class="mb-1 flex items-center justify-between">
+            <label class="block text-xs font-semibold text-stone-600">รหัสสินค้า (Item No.) *</label>
+            <button type="button" id="btn-open-model-picker" class="flex items-center gap-1 rounded-lg bg-forestSoft px-2.5 py-1 text-[11px] font-bold text-forest active:scale-95 transition">
+              <span>📚</span>
+              <span>เลือกจากฐานข้อมูล</span>
+            </button>
+          </div>
           <input required id="add-item" type="text" list="item-suggestions" autocomplete="off" placeholder="เช่น AER2530F(-6)-EMI" class="w-full rounded-xl border border-stone-200 bg-stone-50 px-3 py-2.5 text-sm outline-none focus:border-forest focus:bg-white" />
           <datalist id="item-suggestions"></datalist>
           <p id="add-item-match-hint" class="mt-1 hidden text-[11px] font-medium text-emerald-700"></p>
@@ -361,6 +367,29 @@
           <button type="submit" class="w-2/3 rounded-2xl bg-forest py-3 text-sm font-semibold text-white">บันทึกแผน</button>
         </div>
       </form>
+    </div>
+  </div>
+
+  <!-- ================= MODAL: MODEL PICKER (A, B, C...) ================= -->
+  <div id="modal-model-picker" class="fixed inset-0 z-[55] hidden items-end justify-center bg-black/45 backdrop-blur-[1px] animate-fade-in sm:items-center">
+    <div class="flex max-h-[88vh] w-full max-w-md flex-col rounded-t-3xl bg-white px-5 pb-5 pt-5 shadow-2xl animate-slide-up sm:rounded-3xl">
+      <div class="mb-3 flex items-center justify-between">
+        <div>
+          <h3 class="text-lg font-bold text-stone-900">เลือกรุ่นจากฐานข้อมูล</h3>
+          <p id="picker-count-text" class="text-[11px] font-medium text-stone-500">ทั้งหมด 0 รุ่น</p>
+        </div>
+        <button type="button" data-close="modal-model-picker" class="rounded-full bg-stone-100 px-3 py-1.5 text-xs font-semibold text-stone-600">ปิด</button>
+      </div>
+
+      <!-- Alphabet Category Pills (ทั้งหมด / A / B / C ...) -->
+      <div id="picker-alpha-pills" class="no-scrollbar mb-3 flex shrink-0 items-center gap-1.5 overflow-x-auto pb-1">
+        <!-- Rendered by JS -->
+      </div>
+
+      <!-- Scrollable Model List -->
+      <div id="picker-model-list" class="flex-1 space-y-2 overflow-y-auto pr-0.5">
+        <!-- Rendered by JS -->
+      </div>
     </div>
   </div>
 
@@ -495,7 +524,8 @@
       showAllStatuses: false,
       sortBy: 'AZ',
       editingJobId: null,
-      tempDetailStatus: 'pending'
+      tempDetailStatus: 'pending',
+      pickerAlpha: 'ALL'
     };
 
     function showToast(msg) {
@@ -1028,6 +1058,87 @@
       }
     }
 
+    function getUniqueDatabaseModels() {
+      const map = new Map();
+      [...MODEL_DATABASE, ...state.jobs].forEach(m => {
+        const key = m.item.toUpperCase();
+        if (!map.has(key)) {
+          map.set(key, {
+            item: m.item,
+            tag: m.tag || 'EMI',
+            dwg: m.dwg || '-',
+            desc: m.desc || '-'
+          });
+        }
+      });
+      return Array.from(map.values()).sort((a, b) => a.item.localeCompare(b.item));
+    }
+
+    function renderModelPicker() {
+      const allModels = getUniqueDatabaseModels();
+      const letters = Array.from(new Set(allModels.map(m => m.item.charAt(0).toUpperCase()))).sort();
+
+      const alphaContainer = document.getElementById('picker-alpha-pills');
+      alphaContainer.innerHTML = ['ALL', ...letters].map(l => {
+        const active = state.pickerAlpha === l;
+        return `<button type="button" data-alpha="${l}" class="shrink-0 rounded-full border px-3.5 py-1.5 text-xs font-bold transition ${
+          active
+            ? 'border-forest bg-forest text-white shadow-sm'
+            : 'border-stone-200 bg-stone-50 text-stone-700 hover:bg-stone-100'
+        }">${l === 'ALL' ? 'ทั้งหมด' : l}</button>`;
+      }).join('');
+
+      alphaContainer.querySelectorAll('button').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.pickerAlpha = btn.dataset.alpha;
+          renderModelPicker();
+        });
+      });
+
+      const filtered = state.pickerAlpha === 'ALL'
+        ? allModels
+        : allModels.filter(m => m.item.charAt(0).toUpperCase() === state.pickerAlpha);
+
+      document.getElementById('picker-count-text').textContent =
+        state.pickerAlpha === 'ALL'
+          ? `ทั้งหมด ${filtered.length} รุ่น`
+          : `หมวด ${state.pickerAlpha} · ${filtered.length} รุ่น`;
+
+      const listEl = document.getElementById('picker-model-list');
+      listEl.innerHTML = filtered.map((m, idx) => {
+        const style = TAG_STYLE[m.tag] || { badge: 'bg-stone-100 text-stone-700' };
+        return `
+          <button type="button" data-idx="${idx}" class="picker-item-btn w-full rounded-2xl border border-stone-200/80 bg-cream/60 p-3 text-left transition hover:border-forest hover:bg-emerald-50/40 active:scale-[0.99]">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-sm font-bold text-stone-900">${m.item}</span>
+              <span class="rounded-md px-2 py-0.5 text-[10px] font-bold ${style.badge}">${m.tag}</span>
+            </div>
+            <div class="mt-0.5 text-[11px] font-semibold text-stone-500">DWG ${m.dwg}</div>
+            <div class="mt-0.5 line-clamp-1 text-[11px] text-stone-500">${m.desc}</div>
+          </button>
+        `;
+      }).join('');
+
+      listEl.querySelectorAll('.picker-item-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const picked = filtered[Number(btn.dataset.idx)];
+          if (!picked) return;
+          document.getElementById('add-item').value = picked.item;
+          document.getElementById('add-dwg').value = picked.dwg !== '-' ? picked.dwg : '';
+          document.getElementById('add-desc').value = picked.desc !== '-' ? picked.desc : '';
+          const tagEl = document.getElementById('add-tag');
+          if (tagEl.querySelector(`option[value="${picked.tag}"]`)) {
+            tagEl.value = picked.tag;
+          }
+          const hintEl = document.getElementById('add-item-match-hint');
+          hintEl.textContent = `✓ เลือก ${picked.item} จากฐานข้อมูลแล้ว`;
+          hintEl.classList.remove('hidden');
+          closeModal('modal-model-picker');
+          showToast(`เลือก ${picked.item} แล้ว`);
+        });
+      });
+    }
+
     function render() {
       renderHeaderAndProgress();
       renderTabs();
@@ -1091,6 +1202,12 @@
     document.getElementById('add-plan-date').addEventListener('change', updateAddPlanDatePreview);
     document.getElementById('add-item').addEventListener('input', (e) => {
       autoFillFromDatabase(e.target.value);
+    });
+
+    document.getElementById('btn-open-model-picker').addEventListener('click', () => {
+      state.pickerAlpha = 'ALL';
+      renderModelPicker();
+      openModal('modal-model-picker');
     });
 
     document.getElementById('btn-plan-add-new').addEventListener('click', () => {
@@ -1190,7 +1307,7 @@
       btn.addEventListener('click', () => closeModal(btn.dataset.close));
     });
 
-    ['modal-plan', 'modal-prefix', 'modal-job-detail', 'modal-add-job', 'modal-add-plan'].forEach(id => {
+    ['modal-plan', 'modal-prefix', 'modal-job-detail', 'modal-add-job', 'modal-add-plan', 'modal-model-picker'].forEach(id => {
       document.getElementById(id).addEventListener('click', (e) => {
         if (e.target.id === id) closeModal(id);
       });
