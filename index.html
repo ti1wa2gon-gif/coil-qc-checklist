@@ -376,6 +376,47 @@
       { id: 'D23-12-69', label: '23 ธ.ค. 2569 (D23-12-69)' }
     ];
 
+    // ฐานข้อมูลอ้างอิงรุ่นงาน (Item No., Drawing No., Description, Tag) จากไฟล์ FM-QC-32 (EMI).xlsx
+    const MODEL_DATABASE = [
+      { item: 'AER2530F(-6)-EMI', tag: 'EMI', dwg: 'C4256-S1R0/-', desc: 'Cond.29.764"x33.375"/29.764"x32.5"(2R),18F(LF/IGT=7mm)' },
+      { item: 'AER36F(-12)-EMI', tag: 'EMI', dwg: 'C4257-S1R1/-', desc: 'Cond.29.764"x35.75"/29.764"x34.875"/29.764"x34"(3R), 20F(LF/IGT=7mm)' },
+      { item: 'AER3638D7-EMI', tag: 'EMI', dwg: 'C3490-S1R8/S2R5', desc: 'Cond.29.764"x35.75"/34.875"/34"(3R), 20F(LF/IGT=7mm)' },
+      { item: 'AFE40FC-CAP-EMI', tag: 'EMI', dwg: 'P40-S1R3', desc: 'Capillary Tube / Coil Assembly AFE40FC' },
+      { item: 'AVE5460FTU-EMI', tag: 'EMI', dwg: 'C4294-S1R3/S2R0', desc: 'Cond.43.82"x33.25"/43.82"x32.375"/43.82"x31.5"x1R,18F(CF/IGT=7mm)' },
+      { item: 'BR18F-EMI', tag: 'EMI', dwg: 'C3853-S1R0/-', desc: 'Evap./Cond. BR18F-EMI' },
+      { item: 'BR4448F-EMI', tag: 'EMI', dwg: 'C4266-S1R1', desc: 'Evap./Cond. BR4448F-EMI' },
+      { item: 'CG60F-EMI', tag: 'EMI', dwg: 'C4109-S1R0/S2R0', desc: 'Evap./Cond. CG60F-EMI' },
+      { item: 'CPT12-EMI', tag: 'EMI', dwg: 'C4283-S1R5/S2R2', desc: 'Cond./Evap. CPT12-EMI' },
+      { item: 'CPT18(7mm)-EMI', tag: 'EMI', dwg: 'C4296-S1R4/S2R2', desc: 'Cond./Evap. CPT18 (7mm)-EMI' },
+      { item: 'CRSAN0918(7mm)-EMI', tag: 'EMI', dwg: 'C4343-S1R0/S2R0', desc: 'Evap. CRSAN0918 (7mm)-EMI' },
+      { item: 'CRSCC0913-EMI', tag: 'EMI', dwg: 'C4317-S1R2/S2R2', desc: 'Cond. CRSCC0913-EMI' },
+      { item: 'CRSCC1618-EMI', tag: 'EMI', dwg: 'C4318-S1R3/S2R2', desc: 'Cond. CRSCC1618-EMI' },
+      { item: 'E5RSCC13F-EMI', tag: 'EMI', dwg: 'C4340-S1R0', desc: 'Cond. E5RSCC13F-EMI' },
+      { item: 'E5RSK13F-EMI', tag: 'EMI', dwg: 'C4339-S1R0', desc: 'Cond./Evap. E5RSK13F-EMI' },
+      { item: 'EER18MF(-4)-EMI', tag: 'EMI', dwg: 'C4236-S1R1/S2R0', desc: 'Evap.9.921"x30"x3R, 16F (LF=coated/IGT=7mm)' },
+      { item: 'EER25MF-EMI', tag: 'EMI', dwg: 'C4237-S1R1', desc: 'Evap.9.921"x40"x3R, 16F (LF=Coated/IGT=7mm)' },
+      { item: 'EER30MF-EMI', tag: 'EMI', dwg: 'C4238-S1R1', desc: 'Evap.9.921"x64"x2R,20F (LF=COATED/IGT=7mm)' },
+      { item: 'EER3640MF-EMI', tag: 'EMI', dwg: 'C4316-S1R1', desc: 'Evap.9.921"x64"x3R,18F (LF=coated/IGT=7mm) ใช้คู่กับCDU.' },
+      { item: 'EPT1618F-EMI', tag: 'EMI', dwg: 'C4311-S1R0', desc: 'Evap. EPT1618F-EMI' },
+      { item: 'ERSAN0912(7mm)-EMI', tag: 'EMI', dwg: 'C4341-S1R1/S2R2', desc: 'Evap. ERSAN0912 (7mm)-EMI' },
+      { item: 'ERSAN1618(7mm)-EMI', tag: 'EMI', dwg: 'C4342-S1R2/S2R2', desc: 'Evap. ERSAN1618 (7mm)-EMI' },
+      { item: 'ERSCC1618F-EMI', tag: 'EMI', dwg: 'C4320-S1R0', desc: 'Cond. ERSCC1618F-EMI' },
+      { item: 'PGR60F-EMI', tag: 'EMI', dwg: 'C4231-S1R1/-', desc: 'Evap.35.55"x19"x3R, 18F (LF=COATED/IGT=7mm.)' },
+      { item: 'PVD60F-EMI', tag: 'EMI', dwg: 'C4314-S1R2', desc: 'EVAP.24x42"x3R,14F(LF/IGT/COATED)' },
+      { item: 'LL60(7mm)-SPD', tag: 'SPD', dwg: 'C4301-S1R3/S2R2', desc: 'Cond.43.82"x34.5"x1R,14F/43.82"x33.625"x1R,14F(CF/IGT,7mm.)' },
+      { item: 'M1820(7mm)-SPD', tag: 'SPD', dwg: 'C4287-S1R0/S2R1', desc: 'Cond.21.496"x27"/9.921"x26.125"x1R, 18F(LF,COATED/IGT,7mm)Siam' },
+      { item: 'M2528(7mm)-SPD', tag: 'SPD', dwg: 'C4288-S1R0/S2R1', desc: 'Cond.21.496"x27"/21.496"x26.125"x1R,18F(LF,COATED/IGT,7mm)Siam' },
+      { item: 'PSC600CW/PC-SPD', tag: 'SPD', dwg: 'C3471', desc: 'Water.8x30.5"x3R, 12F(CF/PT)COATED Siamproduct' },
+      { item: 'PT1214-0012-', tag: 'PT', dwg: 'P29-S1/R1', desc: 'Process Tube 1/4", 1/2", 1/2" (Vacuum/Charge R32,R410a)' },
+      { item: 'PT-3814-0038', tag: 'PT', dwg: 'P28-S1R0', desc: 'Process Tube 1/4",3/8",3/8" (Vacuum/Charge R32, R410a)' },
+      { item: 'MZ18-FIN', tag: 'FIN', dwg: 'C203-S1R2/S2R1', desc: 'FIN Coil MZ18' },
+      { item: 'MZ37-FIN', tag: 'FIN', dwg: 'C662-S1R4/S2R2', desc: 'FIN Coil MZ37' },
+      { item: 'YY38/2-FIN', tag: 'FIN', dwg: 'C2805-S1R1/S2R1', desc: 'FIN Coil YY38/2' },
+      { item: 'YY60/2-FIN', tag: 'FIN', dwg: 'C2810-S1R2/S2R1', desc: 'FIN Coil YY60/2' },
+      { item: 'MSYKT09VF(7mm)-SCT', tag: 'SCT', dwg: 'C4379-S1R0/S2R0', desc: 'Evap./Cond. MSYKT09VF (7mm)-SCT' },
+      { item: 'SLG12/PC-NKH', tag: 'NKH', dwg: 'C4203-S1R0/S2R0', desc: 'Evap./Cond. SLG12/PC-NKH' }
+    ];
+
     const INITIAL_JOBS = [
       // แผน D23-12-69 (ทั้งหมด 18 งาน · 1,009 ชิ้น · ยังไม่ตรวจทั้งหมด)
       { id: 1, planId: 'D23-12-69', item: 'PSC600CW/PC-SPD', tag: 'SPD', qty: 20, pd: 'PD26013159', dwg: 'C3471', desc: 'Water.8x30.5"x3R, 12F(CF/PT)COATED Siamproduct', date: '15/12/2026', status: 'pending', note: '' },
@@ -944,7 +985,7 @@
       const dl = document.getElementById('item-suggestions');
       const seen = new Set();
       const options = [];
-      state.jobs.forEach(j => {
+      [...MODEL_DATABASE, ...state.jobs].forEach(j => {
         const key = j.item.toUpperCase();
         if (!seen.has(key)) {
           seen.add(key);
@@ -967,10 +1008,11 @@
         return;
       }
 
+      const pool = [...state.jobs, ...MODEL_DATABASE];
       const match =
-        state.jobs.find(j => j.item.toLowerCase() === query) ||
-        state.jobs.find(j => j.item.toLowerCase().startsWith(query)) ||
-        state.jobs.find(j => j.item.toLowerCase().includes(query));
+        pool.find(j => j.item.toLowerCase() === query) ||
+        pool.find(j => j.item.toLowerCase().startsWith(query)) ||
+        pool.find(j => j.item.toLowerCase().includes(query));
 
       if (match) {
         if (match.desc && match.desc !== '-') descEl.value = match.desc;
