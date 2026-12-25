@@ -1,0 +1,1126 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>แผนผลิตคอยล์ – เช็คลิสต์ QC</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            cream: '#f3f2ed',
+            forest: '#44664a',
+            forestDark: '#36523b',
+            forestSoft: '#e4ebe5',
+          },
+          fontFamily: {
+            sans: ['"Noto Sans Thai"', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    body {
+      background-color: #f3f2ed;
+      font-family: 'Noto Sans Thai', -apple-system, BlinkMacSystemFont, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    @keyframes slideUp {
+      from { transform: translateY(100%); opacity: 0.5; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+    .animate-slide-up {
+      animation: slideUp 0.24s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .animate-fade-in {
+      animation: fadeIn 0.2s ease-out;
+    }
+    .card-shadow {
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.035);
+    }
+  </style>
+</head>
+<body class="text-stone-800 antialiased selection:bg-forest selection:text-white">
+  <div id="app" class="mx-auto min-h-screen max-w-md bg-cream pb-10 px-4 pt-5 sm:max-w-lg sm:shadow-xl sm:border-x sm:border-stone-200/70">
+    <!-- Header -->
+    <header class="mb-4">
+      <h1 class="text-[22px] font-bold tracking-tight text-stone-900 leading-snug">
+        แผนผลิตคอยล์ – เช็คลิสต์ QC
+      </h1>
+      <p id="header-summary" class="mt-1 text-sm font-medium text-stone-500">
+        28 งาน · 1,290 ชิ้น
+      </p>
+      <div class="mt-1 flex items-center gap-1.5 text-xs text-stone-400">
+        <svg class="h-3.5 w-3.5 text-emerald-600/80" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M3 15a4 4 0 004 4h9a5 5 0 10-.1-9.999 5.002 5.002 0 10-9.78 2.096A4.001 4.001 0 003 15z" />
+        </svg>
+        <span id="sync-status">บันทึกข้อมูลในเครื่องแล้ว (localStorage)</span>
+      </div>
+    </header>
+
+    <!-- 3-Tab Segmented Control -->
+    <nav class="mb-4 grid grid-cols-3 rounded-2xl bg-stone-200/75 p-1">
+      <button data-tab="overview" class="tab-btn flex items-center justify-center gap-1.5 rounded-xl py-2.5 text-sm font-semibold transition-all">
+        <span>📊</span>
+        <span>ภาพรวม</span>
+      </button>
+      <button data-tab="checklist" class="tab-btn flex items-center justify-center gap-1.5 rounded-xl py-2.5 text-sm font-semibold transition-all">
+        <span>📋</span>
+        <span>เช็คลิสต์</span>
+      </button>
+      <button data-tab="tags" class="tab-btn flex items-center justify-center gap-1.5 rounded-xl py-2.5 text-sm font-semibold transition-all">
+        <span>🏷️</span>
+        <span>ใบแท็ก</span>
+      </button>
+    </nav>
+
+    <!-- Progress Bar -->
+    <section id="progress-section" class="mb-4">
+      <div class="mb-1.5 flex items-center justify-between text-xs font-semibold text-stone-600">
+        <span id="progress-jobs-text">ตรวจแล้ว 10/28 งาน</span>
+        <span id="progress-qty-text">281/1,290 ชิ้น</span>
+      </div>
+      <div class="h-2.5 w-full overflow-hidden rounded-full bg-stone-300/60">
+        <div id="progress-bar-fill" class="h-full rounded-full bg-forest transition-all duration-300 ease-out" style="width: 36%;"></div>
+      </div>
+    </section>
+
+    <!-- ================= CHECKLIST VIEW ================= -->
+    <main id="view-checklist">
+      <!-- Filter Toolbar Row 1 -->
+      <div class="mb-3 grid grid-cols-4 gap-2">
+        <button id="btn-open-plan" class="flex items-center justify-center gap-1 rounded-xl border border-stone-200/90 bg-white px-2 py-2.5 text-xs font-semibold text-stone-700 card-shadow active:scale-95 transition">
+          <span>📅</span>
+          <span id="selected-plan-label" class="truncate">ทั้งหม...</span>
+        </button>
+        <button id="btn-open-prefix" class="flex items-center justify-center gap-1 rounded-xl border border-stone-200/90 bg-white px-2 py-2.5 text-xs font-semibold text-stone-700 card-shadow active:scale-95 transition">
+          <span>🔤</span>
+          <span id="selected-prefix-label" class="truncate">ทุกรุ่น</span>
+          <span class="text-[10px] text-stone-400">▾</span>
+        </button>
+        <button id="btn-quick-tags" class="flex items-center justify-center gap-1 rounded-xl border border-stone-200/90 bg-white px-2 py-2.5 text-xs font-semibold text-stone-700 card-shadow active:scale-95 transition">
+          <span>🏷️</span>
+          <span>ใบแท็ก</span>
+        </button>
+        <button id="btn-open-add-job" class="flex items-center justify-center gap-1 rounded-xl border border-stone-200/90 bg-white px-2 py-2.5 text-xs font-semibold text-stone-700 card-shadow active:scale-95 transition">
+          <span class="text-sm font-bold leading-none">+</span>
+          <span>งาน</span>
+        </button>
+      </div>
+
+      <!-- Customer Tag Pills Row 2 -->
+      <div id="customer-pills" class="no-scrollbar mb-3 flex items-center gap-2 overflow-x-auto pb-0.5">
+        <!-- Rendered by JS -->
+      </div>
+
+      <!-- Status Filter Pills Row 3 -->
+      <div id="status-pills" class="no-scrollbar mb-4 flex items-center gap-2 overflow-x-auto pb-0.5">
+        <!-- Rendered by JS -->
+      </div>
+
+      <!-- Summary & Sort Bar -->
+      <div class="mb-3 flex items-center justify-between gap-2">
+        <div id="list-summary-text" class="text-xs font-medium text-stone-500">
+          แสดง 18 งาน · 1,009 ชิ้น
+        </div>
+        <div class="flex shrink-0 overflow-hidden rounded-full border border-stone-300/80 bg-white p-0.5 text-[11px] font-bold">
+          <button id="sort-az" class="rounded-full px-3 py-1 transition">A-Z</button>
+          <button id="sort-pd" class="rounded-full px-3 py-1 transition">PD</button>
+        </div>
+      </div>
+
+      <!-- Job Cards Container -->
+      <div id="job-list" class="space-y-3">
+        <!-- Rendered by JS -->
+      </div>
+    </main>
+
+    <!-- ================= OVERVIEW VIEW ================= -->
+    <main id="view-overview" class="hidden space-y-4">
+      <div class="grid grid-cols-2 gap-3">
+        <div class="rounded-2xl bg-white p-4 card-shadow border border-stone-100">
+          <div class="text-xs font-medium text-stone-400">งานทั้งหมด</div>
+          <div id="ov-total-jobs" class="mt-1 text-2xl font-bold text-stone-900">28</div>
+          <div id="ov-total-qty" class="text-xs font-medium text-stone-500">1,290 ชิ้น</div>
+        </div>
+        <div class="rounded-2xl bg-white p-4 card-shadow border border-stone-100">
+          <div class="text-xs font-medium text-stone-400">ตรวจแล้ว</div>
+          <div id="ov-done-jobs" class="mt-1 text-2xl font-bold text-forest">10</div>
+          <div id="ov-done-qty" class="text-xs font-medium text-emerald-700/80">281 ชิ้น (22%)</div>
+        </div>
+      </div>
+
+      <div class="rounded-2xl bg-white p-4 card-shadow border border-stone-100">
+        <h2 class="mb-3 text-sm font-bold text-stone-800">สรุปตามสถานะการตรวจ</h2>
+        <div id="ov-status-breakdown" class="space-y-3">
+          <!-- Rendered by JS -->
+        </div>
+      </div>
+
+      <div class="rounded-2xl bg-white p-4 card-shadow border border-stone-100">
+        <h2 class="mb-3 text-sm font-bold text-stone-800">สรุปแยกตามกลุ่มลูกค้า</h2>
+        <div id="ov-group-breakdown" class="space-y-3">
+          <!-- Rendered by JS -->
+        </div>
+      </div>
+    </main>
+
+    <!-- ================= TAGS VIEW ================= -->
+    <main id="view-tags" class="hidden space-y-3">
+      <div class="rounded-2xl bg-white p-4 card-shadow border border-stone-100">
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <h2 class="text-sm font-bold text-stone-800">ใบแท็กงาน QC</h2>
+            <p class="text-xs text-stone-500">แสดงตัวอย่างป้ายแท็กสำหรับติดชิ้นงานแต่ละรายการ</p>
+          </div>
+          <button id="btn-print-tags" class="rounded-xl bg-forest px-3 py-2 text-xs font-semibold text-white active:scale-95 transition">
+            พิมพ์หน้านี้
+          </button>
+        </div>
+      </div>
+      <div id="tag-cards-list" class="space-y-3">
+        <!-- Rendered by JS -->
+      </div>
+    </main>
+  </div>
+
+  <!-- ================= BOTTOM SHEET: PLAN / DATE ================= -->
+  <div id="modal-plan" class="fixed inset-0 z-50 hidden items-end justify-center bg-black/40 backdrop-blur-[1px] animate-fade-in">
+    <div class="w-full max-w-md rounded-t-3xl bg-white px-5 pb-6 pt-5 shadow-2xl animate-slide-up sm:max-w-lg">
+      <h3 class="mb-4 text-lg font-bold text-stone-900">แผนการผลิตคอยล์ – เลือกวัน</h3>
+      <div id="plan-options-container" class="space-y-2.5">
+        <!-- Rendered by JS -->
+      </div>
+      <button id="btn-plan-add-new" class="mt-3 flex w-full items-center justify-center gap-1.5 rounded-2xl border border-dashed border-stone-300 py-3.5 text-sm font-semibold text-stone-600 hover:bg-stone-50 active:scale-[0.99] transition">
+        <span>+ เพิ่มแผนใหม่</span>
+      </button>
+      <button data-close="modal-plan" class="mt-3 w-full rounded-2xl border border-stone-200 bg-white py-3.5 text-sm font-semibold text-stone-700 hover:bg-stone-50 active:scale-[0.99] transition">
+        ปิด
+      </button>
+    </div>
+  </div>
+
+  <!-- ================= BOTTOM SHEET: MODEL PREFIX ================= -->
+  <div id="modal-prefix" class="fixed inset-0 z-50 hidden items-end justify-center bg-black/40 backdrop-blur-[1px] animate-fade-in">
+    <div class="max-h-[82vh] w-full max-w-md overflow-y-auto rounded-t-3xl bg-white px-5 pb-6 pt-5 shadow-2xl animate-slide-up sm:max-w-lg">
+      <h3 class="mb-4 text-lg font-bold text-stone-900">รุ่นขึ้นต้นด้วย</h3>
+      <button id="btn-prefix-all" class="mb-4 w-full rounded-2xl bg-forest py-3.5 text-sm font-semibold text-white active:scale-[0.99] transition">
+        ทั้งหมด
+      </button>
+      <div id="prefix-groups-container" class="space-y-4">
+        <!-- Rendered by JS -->
+      </div>
+      <button data-close="modal-prefix" class="mt-5 w-full rounded-2xl border border-stone-200 bg-white py-3.5 text-sm font-semibold text-stone-700 hover:bg-stone-50 active:scale-[0.99] transition">
+        ปิด
+      </button>
+    </div>
+  </div>
+
+  <!-- ================= MODAL: JOB DETAIL ================= -->
+  <div id="modal-job-detail" class="fixed inset-0 z-50 hidden items-end justify-center bg-black/40 backdrop-blur-[1px] animate-fade-in sm:items-center">
+    <div class="max-h-[90vh] w-full max-w-md overflow-y-auto rounded-t-3xl bg-white px-5 pb-6 pt-5 shadow-2xl animate-slide-up sm:rounded-3xl">
+      <div class="mb-3 flex items-start justify-between gap-2">
+        <div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <h3 id="detail-item" class="text-lg font-bold text-stone-900">ITEM</h3>
+            <span id="detail-tag" class="rounded-md px-2 py-0.5 text-xs font-bold">EMI</span>
+          </div>
+          <p id="detail-pd" class="mt-0.5 text-xs font-medium text-stone-500">PD...</p>
+        </div>
+        <div class="text-right">
+          <div id="detail-qty" class="text-lg font-bold text-stone-900">0 ชิ้น</div>
+          <div id="detail-date" class="text-[11px] font-medium text-stone-400">DATE</div>
+        </div>
+      </div>
+
+      <div class="mb-4 space-y-2 rounded-2xl bg-cream p-3.5 text-xs">
+        <div>
+          <span class="font-semibold text-stone-500">Drawing No.:</span>
+          <span id="detail-dwg" class="ml-1 font-semibold text-stone-800"></span>
+        </div>
+        <div>
+          <span class="font-semibold text-stone-500">รายละเอียด:</span>
+          <p id="detail-desc" class="mt-0.5 leading-relaxed text-stone-700"></p>
+        </div>
+      </div>
+
+      <div class="mb-4">
+        <label class="mb-2 block text-xs font-bold text-stone-700">สถานะการตรวจ QC</label>
+        <div id="detail-status-buttons" class="grid grid-cols-2 gap-2">
+          <!-- Rendered by JS -->
+        </div>
+      </div>
+
+      <div class="mb-4">
+        <label for="detail-note" class="mb-1.5 block text-xs font-bold text-stone-700">หมายเหตุ QC</label>
+        <textarea id="detail-note" rows="3" placeholder="บันทึกปัญหาหรือรายละเอียดเพิ่มเติม..." class="w-full rounded-2xl border border-stone-200 bg-stone-50 p-3 text-sm text-stone-800 outline-none focus:border-forest focus:bg-white transition"></textarea>
+      </div>
+
+      <div class="flex gap-2">
+        <button data-close="modal-job-detail" class="w-1/3 rounded-2xl border border-stone-200 py-3 text-sm font-semibold text-stone-600">ปิด</button>
+        <button id="btn-save-detail" class="w-2/3 rounded-2xl bg-forest py-3 text-sm font-semibold text-white active:scale-[0.99] transition">บันทึกผลตรวจ</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= MODAL: ADD JOB ================= -->
+  <div id="modal-add-job" class="fixed inset-0 z-50 hidden items-end justify-center bg-black/40 backdrop-blur-[1px] animate-fade-in sm:items-center">
+    <div class="max-h-[90vh] w-full max-w-md overflow-y-auto rounded-t-3xl bg-white px-5 pb-6 pt-5 shadow-2xl animate-slide-up sm:rounded-3xl">
+      <h3 class="mb-4 text-lg font-bold text-stone-900">เพิ่มงานใหม่ในเช็คลิสต์</h3>
+      <form id="form-add-job" class="space-y-3">
+        <div>
+          <label class="mb-1 block text-xs font-semibold text-stone-600">รหัสสินค้า (Item No.) *</label>
+          <input required id="add-item" type="text" placeholder="เช่น AER2530F-EMI" class="w-full rounded-xl border border-stone-200 bg-stone-50 px-3 py-2.5 text-sm outline-none focus:border-forest focus:bg-white" />
+        </div>
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="mb-1 block text-xs font-semibold text-stone-600">กลุ่มลูกค้า *</label>
+            <select id="add-tag" class="w-full rounded-xl border border-stone-200 bg-stone-50 px-3 py-2.5 text-sm outline-none focus:border-forest focus:bg-white">
+              <option value="EMI">EMI</option>
+              <option value="SPD">SPD</option>
+              <option value="PT">PT</option>
+              <option value="FIN">FIN</option>
+              <option value="SCT">SCT</option>
+              <option value="ORS">ORS</option>
+              <option value="NKH">NKH</option>
+            </select>
+          </div>
+          <div>
+            <label class="mb-1 block text-xs font-semibold text-stone-600">จำนวน (ชิ้น) *</label>
+            <input required id="add-qty" type="number" min="1" placeholder="50" class="w-full rounded-xl border border-stone-200 bg-stone-50 px-3 py-2.5 text-sm outline-none focus:border-forest focus:bg-white" />
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="mb-1 block text-xs font-semibold text-stone-600">เลขที่ใบสั่งผลิต (PD) *</label>
+            <input required id="add-pd" type="text" placeholder="PD2601xxxx" class="w-full rounded-xl border border-stone-200 bg-stone-50 px-3 py-2.5 text-sm outline-none focus:border-forest focus:bg-white" />
+          </div>
+          <div>
+            <label class="mb-1 block text-xs font-semibold text-stone-600">Drawing No.</label>
+            <input id="add-dwg" type="text" placeholder="Cxxxx-S1R0" class="w-full rounded-xl border border-stone-200 bg-stone-50 px-3 py-2.5 text-sm outline-none focus:border-forest focus:bg-white" />
+          </div>
+        </div>
+        <div>
+          <label class="mb-1 block text-xs font-semibold text-stone-600">รายละเอียด (Description)</label>
+          <input id="add-desc" type="text" placeholder="Evap. / Cond. ..." class="w-full rounded-xl border border-stone-200 bg-stone-50 px-3 py-2.5 text-sm outline-none focus:border-forest focus:bg-white" />
+        </div>
+        <div>
+          <label class="mb-1 block text-xs font-semibold text-stone-600">แผนวันที่</label>
+          <select id="add-plan" class="w-full rounded-xl border border-stone-200 bg-stone-50 px-3 py-2.5 text-sm outline-none focus:border-forest focus:bg-white">
+            <!-- Populated by JS -->
+          </select>
+        </div>
+        <div class="flex gap-2 pt-2">
+          <button type="button" data-close="modal-add-job" class="w-1/3 rounded-2xl border border-stone-200 py-3 text-sm font-semibold text-stone-600">ยกเลิก</button>
+          <button type="submit" class="w-2/3 rounded-2xl bg-forest py-3 text-sm font-semibold text-white active:scale-[0.99] transition">เพิ่มงาน</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ================= MODAL: ADD PLAN ================= -->
+  <div id="modal-add-plan" class="fixed inset-0 z-50 hidden items-end justify-center bg-black/40 backdrop-blur-[1px] animate-fade-in sm:items-center">
+    <div class="w-full max-w-md rounded-t-3xl bg-white px-5 pb-6 pt-5 shadow-2xl animate-slide-up sm:rounded-3xl">
+      <h3 class="mb-3 text-lg font-bold text-stone-900">เพิ่มแผนการผลิตใหม่</h3>
+      <form id="form-add-plan" class="space-y-3">
+        <div>
+          <label class="mb-1 block text-xs font-semibold text-stone-600">ชื่อแผน / วันที่ *</label>
+          <input required id="new-plan-name" type="text" placeholder="เช่น 24 ธ.ค. 2569 (D24-12-69)" class="w-full rounded-xl border border-stone-200 bg-stone-50 px-3 py-2.5 text-sm outline-none focus:border-forest focus:bg-white" />
+        </div>
+        <div class="flex gap-2 pt-2">
+          <button type="button" data-close="modal-add-plan" class="w-1/3 rounded-2xl border border-stone-200 py-3 text-sm font-semibold text-stone-600">ยกเลิก</button>
+          <button type="submit" class="w-2/3 rounded-2xl bg-forest py-3 text-sm font-semibold text-white">บันทึกแผน</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast Message -->
+  <div id="toast" class="pointer-events-none fixed bottom-6 left-1/2 z-[60] -translate-x-1/2 translate-y-4 rounded-full bg-stone-900/90 px-4 py-2 text-xs font-semibold text-white opacity-0 shadow-lg transition-all duration-200">
+    บันทึกเรียบร้อย
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'coil_qc_checklist_multi_plan_v10';
+
+    const INITIAL_PLANS = [
+      { id: 'D11-12-69', label: '11 ธ.ค. 2569 (D11-12-69)' },
+      { id: 'D17-12-69', label: '17 ธ.ค. 2569 (D17-12-69)' },
+      { id: 'D23-12-69', label: '23 ธ.ค. 2569 (D23-12-69)' }
+    ];
+
+    const INITIAL_JOBS = [
+      // === รายการตรวจแล้ว (จากใบตรวจ QC 22-24/12/2569 · รวมรายการที่ตรงกับแผนงาน) ===
+      { id: 151, planId: 'D17-12-69', item: 'CPT18(7mm)-EMI', tag: 'EMI', qty: 144, pd: 'PD26012927', dwg: 'C4296-R4', desc: 'Cond.14.882"x19.488"x4R, 14F(LF/IGT)"ICE AIR"', date: '24/12/2026', status: 'done', note: 'ผ่าน (ACCEPTABLE) NG: 0% · Checker: ทิวากร (10:50 น.)' },
+      { id: 152, planId: 'D17-12-69', item: 'AFE40FC-CAP-EMI', tag: 'EMI', qty: 100, pd: 'PD26012936', dwg: 'P40-S1R3', desc: 'PROCESS CAP.TUBE SET AFE40FC, 40FTC/AFE36FC,36FTC/AFE36FW,36FTW', date: '23/12/2026', status: 'done', note: 'ผ่าน (ACCEPTABLE) NG: 0% · Checker: ทิวากร (16:20 น.)' },
+      { id: 153, planId: 'D17-12-69', item: 'CRSCC1618-EMI', tag: 'EMI', qty: 168, pd: 'PD26012929', dwg: 'C4318R3', desc: 'COND.14.882"x24"x4R, 14F(7mm./LF/IGT)', date: '23/12/2026', status: 'done', note: 'ผ่าน (ACCEPTABLE) OT · NG: 0% · Checker: ทิวากร (20:40 น.)' },
+      { id: 154, planId: 'D23-12-69', item: 'PF5660F-EMI', tag: 'EMI', qty: 20, pd: 'PD26012507', dwg: 'C4246-S1R0', desc: 'EVAP.35.55"x24"x3R, 18F(LF=COATED/IGT=7mm.)', date: '23/12/2026', status: 'done', note: 'ผ่าน (ACCEPTABLE) NG: 0% · Checker: ทิวากร (15:30 น.)' },
+      { id: 155, planId: 'D23-12-69', item: 'CRSCC1618-EMI', tag: 'EMI', qty: 40, pd: 'PD26011806', dwg: 'C4318R3', desc: 'COND.14.882"x24"x4R, 14F(7mm./LF/IGT)', date: '23/12/2026', status: 'done', note: 'ผ่าน (ACCEPTABLE) NG: 0% · Checker: ทิวากร (15:20 น.)' },
+      { id: 156, planId: 'D17-12-69', item: 'AER3638D7-EMI', tag: 'EMI', qty: 72, pd: 'PD26012975', dwg: 'C3490-S1R8/S2', desc: 'COND.29.764x35.75/29.764x34.875/29.764x34,20F(LF/IGT=7mm)', date: '23/12/2026', status: 'done', note: 'ผ่าน (ACCEPTABLE) NG: 0% · Checker: ทิวากร (13:30 น.)' },
+      { id: 157, planId: 'D23-12-69', item: 'EER25MF-EMI', tag: 'EMI', qty: 50, pd: 'PD26012516', dwg: 'C4237-S1R1/-', desc: 'Evap.9.921"x40"x3R, 16F(LF=Coated/IGT=7mm)"', date: '23/12/2026', status: 'done', note: 'ผ่าน (ACCEPTABLE) NG: 0% · Checker: ทิวากร (08:20 น.)' },
+      { id: 158, planId: 'D23-12-69', item: 'E5RSK13F-EMI', tag: 'EMI', qty: 120, pd: 'PD26011808', dwg: 'C4339-S1R0', desc: 'EVAP.9.094"x26.875"x3R, 14F(LF/IGT) (COATED) ICE AIR', date: '22/12/2026', status: 'done', note: 'ผ่าน (ACCEPTABLE) OT · NG: 0% · Checker: ทิวากร (18:50 น.)' },
+
+      // === รายการตรวจแล้ว (จากใบตรวจ QC 21-22/12/2569) ===
+      { id: 141, planId: 'D11-12-69', item: 'EER3640MF-EMI', tag: 'EMI', qty: 50, pd: 'PD26012519', dwg: 'C4316-S1R1', desc: 'Evap.9.921"x64"x3R, 18F(LF=coated/IGT=7mm) ใช้คู่กับCDU.คอยล์ทองแดง', date: '22/12/2026', status: 'done', note: 'ผ่าน (ACCEPTABLE) NG: 0% · Checker: ทิวากร (15:00 น.)' },
+      { id: 142, planId: 'D11-12-69', item: 'AER3638D7-EMI', tag: 'EMI', qty: 72, pd: 'PD26012924', dwg: 'C3490-S1R8/S2', desc: 'COND.29.764x35.75/29.764x34.875/29.764x34,20F(LF/IGT=7mm)', date: '22/12/2026', status: 'done', note: 'ผ่าน (ACCEPTABLE) NG: 0% · Checker: ทิวากร (15:10 น.)' },
+      { id: 143, planId: 'D11-12-69', item: 'EER3640MF-EMI', tag: 'EMI', qty: 50, pd: 'PD26012518', dwg: 'C4316-S1R1', desc: 'Evap.9.921"x64"x3R, 18F(LF=coated/IGT=7mm) ใช้คู่กับCDU.คอยล์ทองแดง', date: '22/12/2026', status: 'done', note: 'ผ่าน (ACCEPTABLE) NG: 0% · Checker: ทิวากร (08:20 น.)' },
+      { id: 144, planId: 'D11-12-69', item: 'EER3640MF-EMI', tag: 'EMI', qty: 50, pd: 'PD26012517', dwg: 'C4316-S1R1', desc: 'Evap.9.921"x64"x3R, 18F(LF=coated/IGT=7mm) ใช้คู่กับCDU.คอยล์ทองแดง', date: '21/12/2026', status: 'done', note: 'ผ่าน (ACCEPTABLE) OT · NG: 0% · Checker: ทิวากร (18:00 น.)' },
+      { id: 145, planId: 'D11-12-69', item: 'AER3638D7-EMI', tag: 'EMI', qty: 72, pd: 'PD26012515', dwg: 'C3490-S1R8/S2', desc: 'COND.29.764x35.75/29.764x34.875/29.764x34,20F(LF/IGT=7mm)', date: '21/12/2026', status: 'done', note: 'ผ่าน (ACCEPTABLE) OT · NG: 0% · Checker: ทิวากร (20:40 น.)' },
+      { id: 146, planId: 'D17-12-69', item: 'CPT12-EMI', tag: 'EMI', qty: 48, pd: 'PD26012930', dwg: 'C4283-S1R5/S2', desc: 'Cond.14.882"x19.488"x3R, 14F(LF/IGT, 7mm.)"ICE AIR"', date: '21/12/2026', status: 'done', note: 'ผ่าน (ACCEPTABLE) OT · NG: 0% · Checker: ทิวากร (20:30 น.)' },
+      { id: 147, planId: 'D23-12-69', item: 'CPT12-EMI', tag: 'EMI', qty: 216, pd: 'PD26011802', dwg: 'C4283-S1R5/S2', desc: 'Cond.14.882"x19.488"x3R, 14F(LF/IGT, 7mm.)"ICE AIR"', date: '21/12/2026', status: 'done', note: 'ผ่าน (ACCEPTABLE) OT · NG: 0% · Checker: ทิวากร (20:20 น.)' },
+      { id: 148, planId: 'D23-12-69', item: 'CRSCC0913-EMI', tag: 'EMI', qty: 56, pd: 'PD26011805', dwg: 'C4317R2', desc: 'COND.14.882"x24"x3R, 14F(7mm/LF/IGT)', date: '21/12/2026', status: 'done', note: 'ผ่าน (ACCEPTABLE) OT · NG: 0% · Checker: ทิวากร (20:20 น.)' },
+      { id: 149, planId: 'D23-12-69', item: 'EER5460MF-EMI', tag: 'EMI', qty: 50, pd: 'PD26012521', dwg: 'C4244-S1R1/-', desc: 'Evap.9.921"x64"x3R, 18F(LF=coated/IGT=7mm)', date: '21/12/2026', status: 'done', note: 'ผ่าน (ACCEPTABLE) NG: 0% · Checker: ทิวากร (10:50 น.)' },
+      { id: 150, planId: 'D23-12-69', item: 'AER2530F(-6)-EMI', tag: 'EMI', qty: 72, pd: 'PD26012513', dwg: 'C4256-R0', desc: 'Cond.29.764"x33.375"/29.764"x32.5"x1R,18F(LF/IGT=7mm)', date: '21/12/2026', status: 'done', note: 'ผ่าน (ACCEPTABLE) NG: 0% · Checker: ทิวากร (15:10 น.)' },
+
+      // === รายการตรวจแล้ว (จากใบตรวจ QC 18-21/12/2569) ===
+      { id: 131, planId: 'D23-12-69', item: 'AER3638D7-EMI', tag: 'EMI', qty: 72, pd: 'PD26012514', dwg: 'C3490-S1R8/S2', desc: 'COND.29.764x35.75/29.764x34.875/29.764x34,20F(LF/IGT=7mm)', date: '21/12/2026', status: 'done', note: 'ผ่าน (ACCEPTABLE) NG: 0% · Checker: ทิวากร (08:30 น.)' },
+      { id: 132, planId: 'D23-12-69', item: 'EPT0912F-EMI', tag: 'EMI', qty: 64, pd: 'PD26011809', dwg: 'C4310-S1R1', desc: 'Evap.9.094"x26.875"x3R, 14F(LF/IGT,7mm./COATED)"ICE AIR"', date: '19/12/2026', status: 'done', note: 'ผ่าน (ACCEPTABLE) OT · NG: 0% · Checker: ทิวากร (20:50 น.)' },
+      { id: 133, planId: 'D23-12-69', item: 'EPT1618F-EMI', tag: 'EMI', qty: 80, pd: 'PD26011810', dwg: 'C4311-S1R0', desc: 'Evap.9.921"x26.875"x3R, 14F(LF/IGT,7mm./COATED)"ICE AIR"', date: '19/12/2026', status: 'done', note: 'ผ่าน (ACCEPTABLE) OT · NG: 0% · Checker: ทิวากร (18:00 น.)' },
+      { id: 134, planId: 'D23-12-69', item: 'ERSCC1618F-EMI', tag: 'EMI', qty: 40, pd: 'PD26011812', dwg: 'C4320-S1R0', desc: 'Evap.9.921"x26.875"x3R, 14F(LF/IGT,7mm./COATED) "ICE AIR"', date: '19/12/2026', status: 'done', note: 'ผ่าน (ACCEPTABLE) NG: 0% · Checker: ทิวากร (08:50 น.)' },
+      { id: 135, planId: 'D23-12-69', item: 'WFG1824C1-EMI', tag: 'EMI', qty: 50, pd: 'PD26012265', dwg: 'C4365-S1R0/S2', desc: 'MODIFIED WFG18-24 IN-OUT DIRECT EXPAN.COIL TO CHILLED WATER(COSMO Gree)', date: '19/12/2026', status: 'done', note: 'ผ่าน (ACCEPTABLE) NG: 0% · Checker: ทิวากร (14:30 น.)' },
+      { id: 136, planId: 'D23-12-69', item: 'EER4448MF-EMI', tag: 'EMI', qty: 50, pd: 'PD26012520', dwg: 'C4321-S1R1', desc: 'Evap.9.921"x64"x3R, 18F(LF=coated/IGT=7mm) คู่กับCDU.คอยล์ทองแดง', date: '19/12/2026', status: 'done', note: 'ผ่าน (ACCEPTABLE) NG: 0% · Checker: ทิวากร (14:50 น.)' },
+      { id: 137, planId: 'D23-12-69', item: 'AER18D7-EMI', tag: 'EMI', qty: 18, pd: 'PD26012512', dwg: 'C3324-R7', desc: 'Cond.23.976"x29.5/23.976"x28.625",20F(LF/IGT=7mm)', date: '19/12/2026', status: 'done', note: 'ผ่าน (ACCEPTABLE) NG: 0% · Checker: ทิวากร (10:20 น.)' },
+      { id: 138, planId: 'D23-12-69', item: 'PF120M(410)-EMI', tag: 'EMI', qty: 20, pd: 'PD26012416', dwg: 'C3962-S1R2/-', desc: 'x2R/34"x35"x1R/14F(LF=COATED/IGT)', date: '19/12/2026', status: 'done', note: 'ผ่าน (ACCEPTABLE) NG: 0% · Checker: ทิวากร (14:00 น.)' },
+      { id: 139, planId: 'D23-12-69', item: 'AR5660M-EMI', tag: 'EMI', qty: 54, pd: 'PD26012267', dwg: 'C3824-R4', desc: 'Cond.43.82"x33.25"/43.82"x32.375"/43.82"x31.5"x1R,18F(CF/IGT)', date: '19/12/2026', status: 'done', note: 'ผ่าน (ACCEPTABLE) NG: 0% · Checker: ทิวากร (08:20 น.)' },
+      { id: 140, planId: 'D23-12-69', item: 'SLG12/PC-NKH', tag: 'NKH', qty: 100, pd: 'PD26013182', dwg: 'C4203-S1R0/S2R0', desc: 'COND.20x27.75"x1R,16F(CF/PT) (COATED)', date: '18/12/2026', status: 'done', note: 'ผ่าน (ACCEPTABLE) OT · NG: 0% · Checker: ทิวากร (18:40 น.)' },
+
+      // === รายการตรวจแล้ว (จากใบตรวจ QC 17-18/12/2569) ===
+      { id: 121, planId: 'D23-12-69', item: 'EER25MF-EMI', tag: 'EMI', qty: 50, pd: 'PD26012254', dwg: 'C4237-S1R1/-', desc: 'Evap.9.921"x40"x3R, 16F(LF=Coated/IGT=7mm)', date: '18/12/2026', status: 'done', note: 'ผ่าน (ACCEPTABLE) OT · NG: 0% · Checker: ทิวากร (18:10 น.)' },
+      { id: 122, planId: 'D23-12-69', item: 'AER60F(-13)-EMI', tag: 'EMI', qty: 18, pd: 'PD26012526', dwg: 'C4259-R0', desc: 'Cond.43.82"x33.25"/43.82"x32.375"/43.82"x31.5"x1R, 18F(CF/IGT=7mm)', date: '18/12/2026', status: 'done', note: 'ผ่าน (ACCEPTABLE) NG: 0% · Checker: ทิวากร (16:20 น.)' },
+      { id: 123, planId: 'D23-12-69', item: 'EER12MF-EMI', tag: 'EMI', qty: 40, pd: 'PD26012253', dwg: 'C4235-S1R1/-', desc: 'Evap.9.921"x30"x2R, 18F(LF=coated/IGT=7mm)', date: '18/12/2026', status: 'done', note: 'ผ่าน (ACCEPTABLE) NG: 0% · Checker: ทิวากร (11:30 น.)' },
+      { id: 124, planId: 'D23-12-69', item: 'AER40D7-EMI', tag: 'EMI', qty: 36, pd: 'PD26012511', dwg: 'C3491-R10', desc: 'Cond.43.82"x33.5"/43.82"x32.625", 20F(CF/IGT=7mm)', date: '18/12/2026', status: 'done', note: 'ผ่าน (ACCEPTABLE) NG: 0% · Checker: ทิวากร (10:10 น.)' },
+      { id: 125, planId: 'D23-12-69', item: 'UVE3640F-EMI', tag: 'EMI', qty: 30, pd: 'PD26012258', dwg: 'C4006-S1R6/-', desc: 'Evap.9.921"x64"x3R, 18F(LF=coated/IGT=7mm)', date: '18/12/2026', status: 'done', note: 'ผ่าน (ACCEPTABLE) NG: 0% · Checker: ทิวากร (08:20 น.)' },
+      { id: 126, planId: 'D23-12-69', item: 'EER3640MF-EMI', tag: 'EMI', qty: 50, pd: 'PD26012412', dwg: 'C4316-S1R1', desc: 'Evap.9.921"x64"x3R, 18F(LF=coated/IGT=7mm) ใช้คู่กับCDU.คอยล์ทองแดง', date: '18/12/2026', status: 'done', note: 'ผ่าน (ACCEPTABLE) OT · NG: 0% · Checker: ทิวากร (21:10 น.)' },
+      { id: 127, planId: 'D11-12-69', item: 'YY60/2-FIN', tag: 'FIN', qty: 10, pd: 'PD26012922', dwg: 'C2810-S1R2/S2R', desc: 'Cond.42"x37.5"/24"x36.375"x1R, 14F(CF/PT) FINNIC', date: '17/12/2026', status: 'done', note: 'ผ่าน (ACCEPTABLE) OT · NG: 0% · Checker: ทิวากร (20:40 น.)' },
+      { id: 128, planId: 'D23-12-69', item: 'PFR5460F-EMI', tag: 'EMI', qty: 5, pd: 'PD26012508', dwg: 'C4285-S1R0', desc: 'EVAP.35.55"x24"x3R, 18F(LF=COATED/IGT=7mm.)', date: '17/12/2026', status: 'done', note: 'ผ่าน (ACCEPTABLE) NG: 0% · Checker: ทิวากร (16:40 น.)' },
+      { id: 129, planId: 'D11-12-69', item: 'YY38/2-FIN', tag: 'FIN', qty: 10, pd: 'PD26012923', dwg: 'C2805-S1R1/S2', desc: 'Cond.42"x37.25"x1R, 16F(CF/PT)(COATED)FINNIC', date: '17/12/2026', status: 'done', note: 'ผ่าน (ACCEPTABLE) NG: 0% · Checker: ทิวากร (15:10 น.)' },
+      { id: 130, planId: 'D23-12-69', item: 'EER3640MF-EMI', tag: 'EMI', qty: 50, pd: 'PD26012411', dwg: 'C4316-S1R1', desc: 'Evap.9.921"x64"x3R, 18F(LF=coated/IGT=7mm) ใช้คู่กับCDU.คอยล์ทองแดง', date: '17/12/2026', status: 'done', note: 'ผ่าน (ACCEPTABLE) NG: 0% · Checker: ทิวากร (14:50 น.)' },
+
+      // === รายการตรวจแล้ว (จากใบตรวจ QC 12-15/12/2569) ===
+      { id: 111, planId: 'D23-12-69', item: 'AER3638D7-EMI', tag: 'EMI', qty: 72, pd: 'PD26012413', dwg: 'C3490-S1R8/S2', desc: 'COND.29.764x35.75/29.764x34.875/29.764x34,20F(LF/IGT=7mm)', date: '15/12/2026', status: 'done', note: 'ผ่าน (ACCEPTABLE) NG: 0% · Checker: ทิวากร (08:20 น.)' },
+      { id: 112, planId: 'D23-12-69', item: 'EDW1446LH-ORS', tag: 'ORS', qty: 4, pd: 'PD26011422', dwg: 'C2925-S1R3/S2R', desc: 'Water.27x53.937"x6R, 11F(CF/PT) Orris', date: '14/12/2026', status: 'done', note: 'ผ่าน (ACCEPTABLE) OT · NG: 0% · Checker: ทิวากร (21:10 น.)' },
+      { id: 113, planId: 'D11-12-69', item: 'CG60F-EMI', tag: 'EMI', qty: 5, pd: 'PD26012925', dwg: 'C4109-S1R0/S2', desc: 'MODIFIED CFG40F ADD CAP TUBE +FLARE NUT=1/2" TO INLET', date: '14/12/2026', status: 'done', note: 'ผ่าน (ACCEPTABLE) OT · NG: 0% · Checker: ทิวากร (18:40 น.)' },
+      { id: 114, planId: 'D23-12-69', item: 'PF120M(410)-EMI', tag: 'EMI', qty: 8, pd: 'PD26011800', dwg: 'C3962-S1R2/-', desc: 'x2R/34"x35"x1R/14F(LF=COATED/IGT)', date: '14/12/2026', status: 'done', note: 'ผ่าน (ACCEPTABLE) NG: 0% · Checker: ทิวากร (15:00 น.)' },
+      { id: 115, planId: 'D11-12-69', item: 'MZ18-FIN', tag: 'FIN', qty: 30, pd: 'PD26012920', dwg: 'C203-S1R2/S2R2', desc: 'Cond.22"x27.75"/8"x26.625"x1R, 14F(CF/PT) (COATED) FINNIC', date: '14/12/2026', status: 'done', note: 'ผ่าน (ACCEPTABLE) NG: 0% · Checker: ทิวากร (15:10 น.)' },
+      { id: 116, planId: 'D23-12-69', item: 'AER60F(-13)-EMI', tag: 'EMI', qty: 36, pd: 'PD26012263', dwg: 'C4259-R0', desc: 'Cond.43.82"x33.25"/43.82"x32.375"/43.82"x31.5"x1R, 18F(CF/IGT=7mm)', date: '14/12/2026', status: 'done', note: 'ผ่าน (ACCEPTABLE) NG: 0% · Checker: ทิวากร (10:40 น.)' },
+      { id: 117, planId: 'D23-12-69', item: 'EER30MF-EMI', tag: 'EMI', qty: 50, pd: 'PD26012255', dwg: 'C4238-S1R1/-', desc: 'Evap.9.921"x64"x2R, 20F(LF=COATED/IGT=7mm)', date: '14/12/2026', status: 'done', note: 'ผ่าน (ACCEPTABLE) NG: 0% · Checker: ทิวากร (09:00 น.)' },
+      { id: 118, planId: 'D23-12-69', item: 'AVE40FU(-12)-EMI', tag: 'EMI', qty: 18, pd: 'PD26012262', dwg: 'C4305-S1R2', desc: 'Cond.29.764"x35.75"/29.764"x34.875"/29.764"x34"x1R, 20F(LF/IGT=7mm)', date: '12/12/2026', status: 'done', note: 'ผ่าน (ACCEPTABLE) NG: 0% · Checker: ทิวากร (15:50 น.)' },
+      { id: 119, planId: 'D23-12-69', item: 'EW846LH-ORS', tag: 'ORS', qty: 8, pd: 'PD26011446', dwg: 'C2746-S1R4/S2R', desc: 'Water.17x53.543"x6R, 11F(LF/PT)Orris', date: '12/12/2026', status: 'done', note: 'ผ่าน (ACCEPTABLE) NG: 0% · Checker: ทิวากร (11:00 น.)' },
+      { id: 120, planId: 'D23-12-69', item: 'AER30D7-EMI', tag: 'EMI', qty: 54, pd: 'PD26012260', dwg: 'C3499-R7', desc: 'Cond.29.764"x33.375"/29.764"x32.50", 18F(LF/IGT=7mm)', date: '12/12/2026', status: 'done', note: 'ผ่าน (ACCEPTABLE) NG: 0% · Checker: ทิวากร (10:40 น.)' },
+
+      // === รายการตรวจแล้ว (จากใบตรวจ QC 15-17/12/2569) ===
+      { id: 101, planId: 'D23-12-69', item: 'KBN120-EMI', tag: 'EMI', qty: 20, pd: 'PD26012506', dwg: 'C2580R6', desc: 'Cond.36x98"/36"x94.625", 14F(CF/PT)', date: '17/12/2026', status: 'done', note: 'ผ่าน (ACCEPTABLE) NG: 0% · Checker: ทิวากร (15:20 น.)' },
+      { id: 102, planId: 'D23-12-69', item: 'AR4448D7-EMI', tag: 'EMI', qty: 18, pd: 'PD26012510', dwg: 'C3415-R10', desc: 'Cond.43.82x33.5"/43.82"x32.625"x1R,20F(CF/IGT=7mm)', date: '17/12/2026', status: 'done', note: 'ผ่าน (ACCEPTABLE) NG: 0% · Checker: ทิวากร (13:40 น.)' },
+      { id: 103, planId: 'D11-12-69', item: 'MSYKT09VF(7mm)-SCT', tag: 'SCT', qty: 10, pd: 'PD26012919', dwg: 'C4379-S1R0/S2', desc: 'Cond.16.535"x23.875"x1R, 14F (CF/IGT/7mm.) SANGCHUTO', date: '17/12/2026', status: 'done', note: 'ผ่าน (ACCEPTABLE) NG: 0% · Checker: ทิวากร (14:00 น.)' },
+      { id: 104, planId: 'D23-12-69', item: 'UVE25F-EMI', tag: 'EMI', qty: 30, pd: 'PD26012257', dwg: 'C4004-S1R5/-', desc: 'Evap.9.921"x40"x3R, 16F(LF=coated/IGT=7mm)', date: '17/12/2026', status: 'done', note: 'ผ่าน (ACCEPTABLE) NG: 0% · Checker: ทิวากร (11:40 น.)' },
+      { id: 105, planId: 'D23-12-69', item: 'FC400(3+1)LR-ORS', tag: 'ORS', qty: 20, pd: 'PD26011447', dwg: 'C2145-S1R6/S2R', desc: 'Water.8x27"x4R, 12F(LF/PT)', date: '17/12/2026', status: 'done', note: 'ผ่าน (ACCEPTABLE) NG: 0% · Checker: ทิวากร (08:40 น.)' },
+      { id: 106, planId: 'D23-12-69', item: 'AER3638D7-EMI', tag: 'EMI', qty: 72, pd: 'PD26012414', dwg: 'C3490-S1R8/S2', desc: 'Cond.29.764x35.75/29.764x34.875/29.764x34,20F(LF/IGT=7mm)', date: '17/12/2026', status: 'done', note: 'ผ่าน (ACCEPTABLE) NG: 0% · Checker: ทิวากร (08:20 น.)' },
+      { id: 107, planId: 'D23-12-69', item: 'EER3640MF-EMI', tag: 'EMI', qty: 50, pd: 'PD26012256', dwg: 'C4316-S1R1', desc: 'Evap.9.921"x64"x3R, 18F(LF=coated/IGT=7mm) ใช้คู่กับCDU.คอยล์ทองแดง', date: '15/12/2026', status: 'done', note: 'ผ่าน (ACCEPTABLE) OT · NG: 0% · Checker: ทิวากร (19:10 น.)' },
+      { id: 108, planId: 'D11-12-69', item: 'MZ37-FIN', tag: 'FIN', qty: 40, pd: 'PD26012921', dwg: 'C662-S1R4/S2R2', desc: 'Cond.26"x34.375"/26"x33.25"x1R, 16F(CF/PT)(COATED) FINNIC', date: '15/12/2026', status: 'done', note: 'ผ่าน (ACCEPTABLE) NG: 0% · Checker: ทิวากร (14:20 น.)' },
+      { id: 109, planId: 'D23-12-69', item: 'UFE40F(-4)-EMI', tag: 'EMI', qty: 20, pd: 'PD26012415', dwg: 'C4295-S1R0/-', desc: 'Evap.9.921"x64"x3R, 18F(LF=coated/IGT=7mm)', date: '15/12/2026', status: 'done', note: 'ผ่าน (ACCEPTABLE) NG: 0% · Checker: ทิวากร (11:30 น.)' },
+      { id: 110, planId: 'D23-12-69', item: 'S07-CS-EER30F-EMI', tag: 'EMI', qty: 1, pd: 'PD26012989', dwg: 'C3788R5', desc: 'CAP TUBE SET FOR EER30F, UFE30F, UFE30FBC (ITEM 6+7)', date: '15/12/2026', status: 'done', note: 'ผ่าน (ACCEPTABLE) NG: 0% · Checker: ทิวากร (10:50 น.)' },
+
+      // === รายการยังไม่ตรวจ: เฉพาะรุ่นในแผนงานที่ยังไม่มีใบตรวจ ===
+      // แผน D17-12-69 (เหลือ 14 งาน)
+      { id: 301, planId: 'D17-12-69', item: 'BR4448F-EMI', tag: 'EMI', qty: 1, pd: 'PD26012988', dwg: 'C4266S1R1', desc: 'Evap.8"x57.5"x3R, 14F(LF/IGT) (COATED)', date: '15/01/2027', status: 'pending', note: '' },
+      { id: 302, planId: 'D17-12-69', item: 'BR18F-EMI', tag: 'EMI', qty: 2, pd: 'PD26013156', dwg: 'C3853-S1R0/-', desc: 'Evap.8"x30.5"x2R, 18F(LF/IGT) (COATED)(F=FOR R32)', date: '08/01/2027', status: 'pending', note: '' },
+      { id: 303, planId: 'D17-12-69', item: 'EER3640MF-EMI', tag: 'EMI', qty: 50, pd: 'PD26012983', dwg: 'C4316-S1R1', desc: 'Evap.9.921"x64"x3R,18F (LF=coated/IGT=7mm) ใช้คู่กับCDU.', date: '12/01/2027', status: 'pending', note: '' },
+      { id: 304, planId: 'D17-12-69', item: 'EER3640MF-EMI', tag: 'EMI', qty: 50, pd: 'PD26012982', dwg: 'C4316-S1R1', desc: 'Evap.9.921"x64"x3R,18F (LF=coated/IGT=7mm) ใช้คู่กับCDU.', date: '09/01/2027', status: 'pending', note: '' },
+      { id: 306, planId: 'D17-12-69', item: 'CRSAN0918(7mm)-EMI', tag: 'EMI', qty: 128, pd: 'PD26012935', dwg: 'C4343-S1R0/S2R0', desc: 'Cond.14.055"x23.937"x4R, 14F(LF/IGT)(7mm.)"ICE AIR"', date: '14/12/2026', status: 'pending', note: '' },
+      { id: 307, planId: 'D17-12-69', item: 'ERSAN0912(7mm)-EMI', tag: 'EMI', qty: 128, pd: 'PD26012934', dwg: 'C4341-S1R1/S2R2', desc: 'Evap.9.094"x28.543"x3R, 14F (LF/IGT,7mm./COATED)"ICE AIR"', date: '14/12/2026', status: 'pending', note: '' },
+      { id: 308, planId: 'D17-12-69', item: 'CG60F-EMI', tag: 'EMI', qty: 5, pd: 'PD26012986', dwg: 'C4109-S1R0/S2R0', desc: 'MODIFIED CFG40F ADD CAP TUBE +FLARE NUT=1/2" TO INLET', date: '15/02/2027', status: 'pending', note: '' },
+      { id: 309, planId: 'D17-12-69', item: 'CRSCC0913-EMI', tag: 'EMI', qty: 56, pd: 'PD26012933', dwg: 'C4317-S1R2/S2R2', desc: 'COND.14.882"x24"x3R, 14F (7mm/LF/IGT)', date: '30/01/2027', status: 'pending', note: '' },
+      { id: 310, planId: 'D17-12-69', item: 'E5RSCC13F-EMI', tag: 'EMI', qty: 56, pd: 'PD26012932', dwg: 'C4340-S1R0', desc: 'EVAP.9.094"x26.875"x3R, 14F(LF/IGT)(COATED) ICE AIR', date: '30/01/2027', status: 'pending', note: '' },
+      { id: 311, planId: 'D17-12-69', item: 'E5RSK13F-EMI', tag: 'EMI', qty: 48, pd: 'PD26012931', dwg: 'C4339-S1R0', desc: 'EVAP.9.094"x26.875"x3R, 14F(LF/IGT)(COATED) ICE AIR', date: '11/01/2027', status: 'pending', note: '' },
+      { id: 314, planId: 'D17-12-69', item: 'EPT1618F-EMI', tag: 'EMI', qty: 144, pd: 'PD26012928', dwg: 'C4311-S1R0', desc: 'Evap.9.921"x26.875"x3R, 14F (LF/IGT,7mm./COATED)"ICE AIR"', date: '28/01/2027', status: 'pending', note: '' },
+      { id: 315, planId: 'D17-12-69', item: 'ERSAN1618(7mm)-EMI', tag: 'EMI', qty: 112, pd: 'PD26013154', dwg: 'C4342-S1R2/S2R2', desc: 'Evap.9.921"x28.543"x3R, 14F (LF/IGT,7mm./COATED)"ICE AIR"', date: '29/01/2027', status: 'pending', note: '' },
+      { id: 316, planId: 'D17-12-69', item: 'CRSAN0918(7mm)-EMI', tag: 'EMI', qty: 112, pd: 'PD26012987', dwg: 'C4343-S1R0/S2R0', desc: 'Cond.14.055"x23.937"x4R, 14F(LF/IGT)(7mm.)"ICE AIR"', date: '22/12/2026', status: 'pending', note: '' },
+      { id: 317, planId: 'D17-12-69', item: 'EER3640MF-EMI', tag: 'EMI', qty: 50, pd: 'PD26012984', dwg: 'C4316-S1R1', desc: 'Evap.9.921"x64"x3R, 18F (LF=coated/IGT=7mm) ใช้คู่กับCDU.', date: '13/01/2027', status: 'pending', note: '' },
+      { id: 319, planId: 'D17-12-69', item: 'ERSCC1618F-EMI', tag: 'EMI', qty: 168, pd: 'PD26012926', dwg: 'C4320-S1R0', desc: 'Evap.9.921"x26.875"x3R, 14F (LF/IGT,7mm./COATED) "ICE AIR"', date: '01/02/2027', status: 'pending', note: '' },
+
+      // แผน D23-12-69 (เหลือ 18 งาน)
+      { id: 1, planId: 'D23-12-69', item: 'PSC600CW/PC-SPD', tag: 'SPD', qty: 20, pd: 'PD26013159', dwg: 'C3471', desc: 'Water.8x30.5"x3R, 12F(CF/PT)COATED Siamproduct', date: '15/12/2026', status: 'pending', note: '' },
+      { id: 2, planId: 'D23-12-69', item: 'AER2530F(-6)-EMI', tag: 'EMI', qty: 72, pd: 'PD26012940', dwg: 'C4256-S1R0/-', desc: 'Cond.29.764"x33.375"/29.764"x32.5"(2R),18F(LF/IGT=7mm)', date: '06/02/2027', status: 'pending', note: '' },
+      { id: 3, planId: 'D23-12-69', item: 'PGR60F-EMI', tag: 'EMI', qty: 15, pd: 'PD26013250', dwg: 'C4231-S1R1/-', desc: 'Evap.35.55"x19"x3R, 18F (LF=COATED/IGT=7mm.)', date: '07/01/2027', status: 'pending', note: '' },
+      { id: 4, planId: 'D23-12-69', item: 'M1820(7mm)-SPD', tag: 'SPD', qty: 100, pd: 'PD26013162', dwg: 'C4287-S1R0/S2R1', desc: 'Cond.21.496"x27"/9.921"x26.125"x1R, 18F(LF,COATED/IGT,7mm)Siam', date: '15/12/2026', status: 'pending', note: '' },
+      { id: 5, planId: 'D23-12-69', item: 'EER18MF(-4)-EMI', tag: 'EMI', qty: 50, pd: 'PD26012976', dwg: 'C4236-S1R1/S2R0', desc: 'Evap.9.921"x30"x3R, 16F (LF=coated/IGT=7mm)', date: '15/02/2027', status: 'pending', note: '' },
+      { id: 6, planId: 'D23-12-69', item: 'EER3640MF-EMI', tag: 'EMI', qty: 50, pd: 'PD26012985', dwg: 'C4316-S1R1', desc: 'Evap.9.921"x64"x3R,18F (LF=coated/IGT=7mm) ใช้คู่กับCDU.', date: '14/01/2027', status: 'pending', note: '' },
+      { id: 7, planId: 'D23-12-69', item: 'M2528(7mm)-SPD', tag: 'SPD', qty: 100, pd: 'PD26013163', dwg: 'C4288-S1R0/S2R1', desc: 'Cond.21.496"x27"/21.496"x26.125"x1R,18F(LF,COATED/IGT,7mm)Siam', date: '15/12/2026', status: 'pending', note: '' },
+      { id: 8, planId: 'D23-12-69', item: 'AER36F(-12)-EMI', tag: 'EMI', qty: 54, pd: 'PD26012943', dwg: 'C4257-S1R1/-', desc: 'Cond.29.764"x35.75"/29.764"x34.875"/29.764"x34"(3R), 20F(LF/IGT=7mm)', date: '01/02/2027', status: 'pending', note: '' },
+      { id: 9, planId: 'D23-12-69', item: 'EER30MF-EMI', tag: 'EMI', qty: 50, pd: 'PD26012978', dwg: 'C4238-S1R1', desc: 'Evap.9.921"x64"x2R,20F (LF=COATED/IGT=7mm)', date: '19/12/2026', status: 'pending', note: '' },
+      { id: 10, planId: 'D23-12-69', item: 'EER25MF-EMI', tag: 'EMI', qty: 50, pd: 'PD26012977', dwg: 'C4237-S1R1', desc: 'Evap.9.921"x40"x3R, 16F (LF=Coated/IGT=7mm)', date: '06/02/2027', status: 'pending', note: '' },
+      { id: 11, planId: 'D23-12-69', item: 'LL60(7mm)-SPD', tag: 'SPD', qty: 100, pd: 'PD26013160', dwg: 'C4301-S1R3/S2R2', desc: 'Cond.43.82"x34.5"x1R,14F/43.82"x33.625"x1R,14F(CF/IGT,7mm.)', date: '15/12/2026', status: 'pending', note: '' },
+      { id: 12, planId: 'D23-12-69', item: 'PVD60F-EMI', tag: 'EMI', qty: 40, pd: 'PD26013253', dwg: 'C4314-S1R2', desc: 'EVAP.24x42"x3R,14F(LF/IGT/COATED)', date: '05/02/2027', status: 'pending', note: '' },
+      { id: 13, planId: 'D23-12-69', item: 'PVD60F-EMI', tag: 'EMI', qty: 40, pd: 'PD26013252', dwg: 'C4314-S1R2', desc: 'EVAP.24x42"x3R,14F(LF/IGT/COATED)', date: '01/02/2027', status: 'pending', note: '' },
+      { id: 14, planId: 'D23-12-69', item: 'PVD60F-EMI', tag: 'EMI', qty: 40, pd: 'PD26013251', dwg: 'C4314-S1R2', desc: 'EVAP.24x42"x3R,14F(LF/IGT/COATED)', date: '27/01/2027', status: 'pending', note: '' },
+      { id: 15, planId: 'D23-12-69', item: 'AVE5460FTU-EMI', tag: 'EMI', qty: 54, pd: 'PD26013257', dwg: 'C4294-S1R3/S2R0', desc: 'Cond.43.82"x33.25"/43.82"x32.375"/43.82"x31.5"x1R,18F(CF/IGT=7mm)', date: '29/01/2027', status: 'pending', note: '' },
+      { id: 16, planId: 'D23-12-69', item: 'AVE5460FTU-EMI', tag: 'EMI', qty: 54, pd: 'PD26013256', dwg: 'C4294-S1R3/S2R0', desc: 'Cond.43.82"x33.25"/43.82"x32.375"/43.82"x31.5"x1R,18F(CF/IGT=7mm)', date: '28/01/2027', status: 'pending', note: '' },
+      { id: 17, planId: 'D23-12-69', item: 'PT1214-0012-', tag: 'PT', qty: 20, pd: 'PD26013265', dwg: 'P29-S1/R1', desc: 'Process Tube 1/4", 1/2", 1/2" (Vacuum/Charge R32,R410a)', date: '22/01/2027', status: 'pending', note: '' },
+      { id: 18, planId: 'D23-12-69', item: 'PT-3814-0038', tag: 'PT', qty: 100, pd: 'PD26013267', dwg: 'P28-S1R0', desc: 'Process Tube 1/4",3/8",3/8" (Vacuum/Charge R32, R410a)', date: '27/01/2027', status: 'pending', note: '' }
+    ];
+
+    const STATUS_META = {
+      pending: { label: 'ยังไม่ตรวจ', border: 'border-blue-400', text: 'text-blue-700', bgActive: 'bg-blue-50', bar: 'bg-blue-500' },
+      done: { label: 'ตรวจแล้ว', border: 'border-forest', text: 'text-forest', bgActive: 'bg-emerald-50', bar: 'bg-forest' },
+      missed: { label: 'ตรวจไม่ทัน', border: 'border-amber-500', text: 'text-amber-700', bgActive: 'bg-amber-50', bar: 'bg-amber-500' },
+      checking: { label: 'กำลังตรวจ', border: 'border-rose-400', text: 'text-rose-700', bgActive: 'bg-rose-50', bar: 'bg-rose-500' }
+    };
+
+    const TAG_STYLE = {
+      EMI: { pillBorder: 'border-blue-400 text-blue-700', badge: 'bg-blue-100/90 text-blue-700', bar: 'bg-blue-500' },
+      SPD: { pillBorder: 'border-orange-400 text-orange-700', badge: 'bg-orange-100/90 text-orange-700', bar: 'bg-orange-500' },
+      PT: { pillBorder: 'border-purple-400 text-purple-700', badge: 'bg-purple-100/90 text-purple-700', bar: 'bg-purple-500' },
+      FIN: { pillBorder: 'border-teal-400 text-teal-700', badge: 'bg-teal-100/90 text-teal-700', bar: 'bg-teal-500' },
+      SCT: { pillBorder: 'border-indigo-400 text-indigo-700', badge: 'bg-indigo-100/90 text-indigo-700', bar: 'bg-indigo-500' },
+      ORS: { pillBorder: 'border-pink-400 text-pink-700', badge: 'bg-pink-100/90 text-pink-700', bar: 'bg-pink-500' },
+      NKH: { pillBorder: 'border-cyan-400 text-cyan-700', badge: 'bg-cyan-100/90 text-cyan-700', bar: 'bg-cyan-500' }
+    };
+
+    function getModelPrefix(item) {
+      const m = item.toUpperCase().match(/^[A-Z]+/);
+      return m ? m[0] : item.charAt(0).toUpperCase();
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed.jobs) && Array.isArray(parsed.plans)) {
+            return parsed;
+          }
+        }
+      } catch (e) {}
+      return {
+        plans: INITIAL_PLANS,
+        jobs: INITIAL_JOBS
+      };
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({ plans: state.plans, jobs: state.jobs }));
+      } catch (e) {}
+    }
+
+    const persisted = loadState();
+    const state = {
+      plans: persisted.plans,
+      jobs: persisted.jobs,
+      activeTab: 'checklist',
+      selectedPlan: 'ALL',
+      selectedPrefix: 'ALL',
+      selectedTag: 'ALL',
+      selectedStatus: 'pending',
+      showAllStatuses: false,
+      sortBy: 'AZ',
+      editingJobId: null,
+      tempDetailStatus: 'pending'
+    };
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('opacity-0', 'translate-y-4');
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => {
+        el.classList.add('opacity-0', 'translate-y-4');
+      }, 1800);
+    }
+
+    function openModal(id) {
+      const m = document.getElementById(id);
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+    }
+
+    function closeModal(id) {
+      const m = document.getElementById(id);
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    }
+
+    function getPlanJobs() {
+      if (state.selectedPlan === 'ALL') return state.jobs;
+      return state.jobs.filter(j => j.planId === state.selectedPlan);
+    }
+
+    function getFilteredJobs() {
+      let list = getPlanJobs();
+      if (state.selectedPrefix !== 'ALL') {
+        list = list.filter(j => getModelPrefix(j.item) === state.selectedPrefix);
+      }
+      if (state.selectedTag !== 'ALL') {
+        list = list.filter(j => j.tag === state.selectedTag);
+      }
+      if (!state.showAllStatuses && state.selectedStatus) {
+        list = list.filter(j => j.status === state.selectedStatus);
+      }
+      list = [...list].sort((a, b) => {
+        if (state.sortBy === 'AZ') {
+          return a.item.localeCompare(b.item) || a.pd.localeCompare(b.pd);
+        }
+        return a.pd.localeCompare(b.pd) || a.item.localeCompare(b.item);
+      });
+      return list;
+    }
+
+    function renderHeaderAndProgress() {
+      const planJobs = getPlanJobs();
+      const totalJobs = planJobs.length;
+      const totalQty = planJobs.reduce((sum, j) => sum + Number(j.qty), 0);
+      const doneJobs = planJobs.filter(j => j.status === 'done');
+      const doneQty = doneJobs.reduce((sum, j) => sum + Number(j.qty), 0);
+      const pct = totalJobs > 0 ? Math.round((doneJobs.length / totalJobs) * 100) : 0;
+
+      document.getElementById('header-summary').textContent = `${totalJobs.toLocaleString()} งาน · ${totalQty.toLocaleString()} ชิ้น`;
+      document.getElementById('progress-jobs-text').textContent = `ตรวจแล้ว ${doneJobs.length}/${totalJobs} งาน`;
+      document.getElementById('progress-qty-text').textContent = `${doneQty.toLocaleString()}/${totalQty.toLocaleString()} ชิ้น`;
+      document.getElementById('progress-bar-fill').style.width = `${pct}%`;
+
+      document.getElementById('selected-plan-label').textContent =
+        state.selectedPlan === 'ALL' ? 'ทั้งหม...' : state.selectedPlan.replace('D', '');
+      document.getElementById('selected-prefix-label').textContent =
+        state.selectedPrefix === 'ALL' ? 'ทุกรุ่น' : state.selectedPrefix;
+    }
+
+    function renderTabs() {
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        const isActive = btn.dataset.tab === state.activeTab;
+        if (isActive) {
+          btn.className = 'tab-btn flex items-center justify-center gap-1.5 rounded-xl py-2.5 text-sm font-semibold transition-all bg-forest text-white shadow-sm';
+        } else {
+          btn.className = 'tab-btn flex items-center justify-center gap-1.5 rounded-xl py-2.5 text-sm font-semibold transition-all text-stone-600 hover:text-stone-900';
+        }
+      });
+
+      document.getElementById('view-checklist').classList.toggle('hidden', state.activeTab !== 'checklist');
+      document.getElementById('view-overview').classList.toggle('hidden', state.activeTab !== 'overview');
+      document.getElementById('view-tags').classList.toggle('hidden', state.activeTab !== 'tags');
+    }
+
+    function renderCustomerPills() {
+      const container = document.getElementById('customer-pills');
+      const tags = ['ALL', 'EMI', 'SPD', 'PT', 'FIN', 'SCT', 'ORS', 'NKH'];
+      container.innerHTML = tags.map(tag => {
+        const active = state.selectedTag === tag;
+        if (tag === 'ALL') {
+          return `<button data-tag="ALL" class="shrink-0 rounded-full px-4 py-1.5 text-xs font-semibold transition ${
+            active ? 'bg-forest text-white shadow-sm' : 'border border-stone-300 bg-white text-stone-700'
+          }">ทั้งหมด</button>`;
+        }
+        const style = TAG_STYLE[tag] || { pillBorder: 'border-stone-300 text-stone-700' };
+        return `<button data-tag="${tag}" class="shrink-0 rounded-full border px-4 py-1.5 text-xs font-semibold transition ${
+          active ? 'bg-stone-800 border-stone-800 text-white shadow-sm' : `bg-white ${style.pillBorder}`
+        }">${tag}</button>`;
+      }).join('');
+
+      container.querySelectorAll('button').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.selectedTag = btn.dataset.tag;
+          render();
+        });
+      });
+    }
+
+    function renderStatusPills() {
+      const container = document.getElementById('status-pills');
+      const baseJobs = getPlanJobs().filter(j => {
+        const matchPrefix = state.selectedPrefix === 'ALL' || getModelPrefix(j.item) === state.selectedPrefix;
+        const matchTag = state.selectedTag === 'ALL' || j.tag === state.selectedTag;
+        return matchPrefix && matchTag;
+      });
+
+      const counts = {
+        pending: baseJobs.filter(j => j.status === 'pending').length,
+        done: baseJobs.filter(j => j.status === 'done').length,
+        missed: baseJobs.filter(j => j.status === 'missed').length,
+        checking: baseJobs.filter(j => j.status === 'checking').length
+      };
+
+      const order = ['pending', 'done', 'missed', 'checking'];
+      container.innerHTML = order.map(st => {
+        const meta = STATUS_META[st];
+        const active = !state.showAllStatuses && state.selectedStatus === st;
+        return `<button data-status="${st}" class="flex shrink-0 items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-xs font-semibold transition ${
+          active
+            ? `${meta.border} ${meta.bgActive} ${meta.text} ring-1 ring-inset ring-current/15`
+            : `${meta.border}/60 bg-white/80 ${meta.text}`
+        }">
+          <span>${meta.label}</span>
+          <span class="font-bold opacity-80">${counts[st]}</span>
+        </button>`;
+      }).join('');
+
+      container.querySelectorAll('button').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const clicked = btn.dataset.status;
+          if (!state.showAllStatuses && state.selectedStatus === clicked) {
+            state.showAllStatuses = true;
+          } else {
+            state.showAllStatuses = false;
+            state.selectedStatus = clicked;
+          }
+          render();
+        });
+      });
+    }
+
+    function renderJobList() {
+      const jobs = getFilteredJobs();
+      const totalQty = jobs.reduce((sum, j) => sum + Number(j.qty), 0);
+      const hiddenDone = state.showAllStatuses || state.selectedStatus === 'done'
+        ? 0
+        : getPlanJobs().filter(j => j.status === 'done').length;
+
+      const summary = hiddenDone > 0
+        ? `แสดง ${jobs.length} งาน · ${totalQty.toLocaleString()} ชิ้น · ซ่อนตรวจแล้ว ${hiddenDone}`
+        : `แสดง ${jobs.length} งาน · ${totalQty.toLocaleString()} ชิ้น`;
+      document.getElementById('list-summary-text').textContent = summary;
+
+      const sortAzBtn = document.getElementById('sort-az');
+      const sortPdBtn = document.getElementById('sort-pd');
+      sortAzBtn.className = `rounded-full px-3 py-1 transition ${state.sortBy === 'AZ' ? 'bg-forest text-white' : 'text-stone-500'}`;
+      sortPdBtn.className = `rounded-full px-3 py-1 transition ${state.sortBy === 'PD' ? 'bg-forest text-white' : 'text-stone-500'}`;
+
+      const listEl = document.getElementById('job-list');
+      if (jobs.length === 0) {
+        listEl.innerHTML = `
+          <div class="rounded-2xl bg-white p-8 text-center card-shadow border border-stone-100">
+            <div class="text-2xl mb-2">📭</div>
+            <div class="text-sm font-semibold text-stone-700">ไม่พบรายการงานตามตัวกรอง</div>
+            <p class="mt-1 text-xs text-stone-400">ลองกดล้างตัวกรองสถานะ หรือเลือกดูรุ่นทั้งหมด</p>
+            <button id="btn-reset-filters" class="mt-3 rounded-xl bg-forest px-4 py-2 text-xs font-semibold text-white">แสดงทั้งหมด</button>
+          </div>
+        `;
+        document.getElementById('btn-reset-filters')?.addEventListener('click', () => {
+          state.selectedPrefix = 'ALL';
+          state.selectedTag = 'ALL';
+          state.showAllStatuses = true;
+          render();
+        });
+        return;
+      }
+
+      listEl.innerHTML = jobs.map((job, idx) => {
+        const tagStyle = TAG_STYLE[job.tag] || { badge: 'bg-stone-100 text-stone-700' };
+        const isDone = job.status === 'done';
+        const isAlt = idx % 2 === 1;
+        const cardBg = isDone
+          ? 'bg-emerald-50/70 border-emerald-200/80'
+          : isAlt
+            ? 'bg-[#e7f0fb] border-blue-100/80'
+            : 'bg-white border-stone-100';
+
+        const statusDot = job.status === 'checking'
+          ? '<span class="ml-1 inline-block h-2 w-2 rounded-full bg-rose-500" title="กำลังตรวจ"></span>'
+          : job.status === 'missed'
+            ? '<span class="ml-1 inline-block h-2 w-2 rounded-full bg-amber-500" title="ตรวจไม่ทัน"></span>'
+            : '';
+
+        return `
+          <div class="job-card flex items-start gap-3 rounded-2xl border p-4 card-shadow transition active:scale-[0.99] cursor-pointer ${cardBg}" data-id="${job.id}">
+            <button type="button" class="job-checkbox mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-md border-2 transition ${
+              isDone ? 'border-forest bg-forest text-white' : 'border-stone-500/70 bg-transparent hover:border-forest'
+            }" data-id="${job.id}" aria-label="สลับสถานะตรวจแล้ว">
+              ${isDone ? '<svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>' : ''}
+            </button>
+            <div class="min-w-0 flex-1">
+              <div class="flex items-start justify-between gap-2">
+                <div class="flex flex-wrap items-center gap-1.5 min-w-0">
+                  <span class="text-[15px] font-bold tracking-tight ${isDone ? 'line-through text-stone-500' : 'text-stone-900'}">${job.item}</span>
+                  <span class="rounded-md px-2 py-0.5 text-[10px] font-bold ${tagStyle.badge}">${job.tag}</span>
+                  ${statusDot}
+                </div>
+                <span class="shrink-0 text-[15px] font-bold text-stone-900">${Number(job.qty).toLocaleString()} ชิ้น</span>
+              </div>
+              <div class="mt-1 text-xs font-medium text-stone-500">${job.pd}</div>
+              <div class="mt-0.5 text-xs text-stone-500">DWG ${job.dwg || '-'}</div>
+              ${job.note ? `<div class="mt-1.5 rounded-lg bg-white/75 px-2.5 py-1 text-[11px] font-medium text-stone-600 border border-stone-200/60">📝 ${job.note}</div>` : ''}
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      listEl.querySelectorAll('.job-checkbox').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const id = Number(btn.dataset.id);
+          const job = state.jobs.find(j => j.id === id);
+          if (!job) return;
+          job.status = job.status === 'done' ? 'pending' : 'done';
+          saveState();
+          showToast(job.status === 'done' ? `ตรวจแล้ว: ${job.item}` : `ย้ายกลับยังไม่ตรวจ: ${job.item}`);
+          render();
+        });
+      });
+
+      listEl.querySelectorAll('.job-card').forEach(card => {
+        card.addEventListener('click', () => {
+          openJobDetail(Number(card.dataset.id));
+        });
+      });
+    }
+
+    function renderOverview() {
+      const jobs = getPlanJobs();
+      const totalJobs = jobs.length;
+      const totalQty = jobs.reduce((s, j) => s + Number(j.qty), 0);
+      const doneJobs = jobs.filter(j => j.status === 'done');
+      const doneQty = doneJobs.reduce((s, j) => s + Number(j.qty), 0);
+      const pct = totalQty > 0 ? Math.round((doneQty / totalQty) * 100) : 0;
+
+      document.getElementById('ov-total-jobs').textContent = totalJobs.toLocaleString();
+      document.getElementById('ov-total-qty').textContent = `${totalQty.toLocaleString()} ชิ้น`;
+      document.getElementById('ov-done-jobs').textContent = doneJobs.length.toLocaleString();
+      document.getElementById('ov-done-qty').textContent = `${doneQty.toLocaleString()} ชิ้น (${pct}%)`;
+
+      const statusContainer = document.getElementById('ov-status-breakdown');
+      statusContainer.innerHTML = ['pending', 'checking', 'done', 'missed'].map(st => {
+        const meta = STATUS_META[st];
+        const subset = jobs.filter(j => j.status === st);
+        const qty = subset.reduce((s, j) => s + Number(j.qty), 0);
+        const barPct = totalJobs > 0 ? Math.round((subset.length / totalJobs) * 100) : 0;
+        return `
+          <div>
+            <div class="mb-1 flex items-center justify-between text-xs font-semibold">
+              <span class="${meta.text}">${meta.label}</span>
+              <span class="text-stone-600">${subset.length} งาน · ${qty.toLocaleString()} ชิ้น</span>
+            </div>
+            <div class="h-2 w-full overflow-hidden rounded-full bg-stone-100">
+              <div class="h-full rounded-full ${meta.bar}" style="width:${barPct}%"></div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      const groupContainer = document.getElementById('ov-group-breakdown');
+      groupContainer.innerHTML = ['EMI', 'SPD', 'PT', 'FIN', 'SCT', 'ORS', 'NKH'].map(tag => {
+        const style = TAG_STYLE[tag];
+        const subset = jobs.filter(j => j.tag === tag);
+        const qty = subset.reduce((s, j) => s + Number(j.qty), 0);
+        const done = subset.filter(j => j.status === 'done').length;
+        const barPct = totalJobs > 0 ? Math.round((subset.length / totalJobs) * 100) : 0;
+        return `
+          <div>
+            <div class="mb-1 flex items-center justify-between text-xs font-semibold">
+              <span class="rounded-md px-2 py-0.5 text-[11px] font-bold ${style.badge}">${tag}</span>
+              <span class="text-stone-600">${subset.length} งาน (ตรวจแล้ว ${done}) · ${qty.toLocaleString()} ชิ้น</span>
+            </div>
+            <div class="h-2 w-full overflow-hidden rounded-full bg-stone-100">
+              <div class="h-full rounded-full ${style.bar}" style="width:${barPct}%"></div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderTagsView() {
+      const container = document.getElementById('tag-cards-list');
+      const jobs = getPlanJobs();
+      container.innerHTML = jobs.map(job => {
+        const style = TAG_STYLE[job.tag] || { badge: 'bg-stone-100 text-stone-700' };
+        const meta = STATUS_META[job.status];
+        return `
+          <div class="rounded-2xl border border-stone-200/90 bg-white p-4 card-shadow">
+            <div class="flex items-center justify-between border-b border-dashed border-stone-200 pb-2">
+              <span class="text-xs font-bold tracking-wider text-stone-400">EMINENT AIR · QC TAG</span>
+              <span class="rounded-md px-2 py-0.5 text-[10px] font-bold ${style.badge}">${job.tag}</span>
+            </div>
+            <div class="mt-2.5 flex items-start justify-between gap-2">
+              <div>
+                <div class="text-base font-bold text-stone-900">${job.item}</div>
+                <div class="text-xs font-semibold text-stone-500">${job.pd} · DWG ${job.dwg}</div>
+              </div>
+              <div class="rounded-xl bg-cream px-3 py-1.5 text-center">
+                <div class="text-[10px] text-stone-400">จำนวน</div>
+                <div class="text-sm font-bold text-stone-900">${job.qty} ชิ้น</div>
+              </div>
+            </div>
+            <div class="mt-2 text-xs text-stone-600 line-clamp-2">${job.desc}</div>
+            <div class="mt-3 flex items-center justify-between text-[11px] font-semibold">
+              <span class="text-stone-400">วันที่สั่งผลิต: ${job.date}</span>
+              <span class="${meta.text}">● ${meta.label}</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderPlanModal() {
+      const container = document.getElementById('plan-options-container');
+      const allQty = state.jobs.reduce((s, j) => s + Number(j.qty), 0);
+
+      const allBtn = `
+        <button data-plan="ALL" class="w-full rounded-2xl py-3.5 px-4 text-center text-sm font-semibold transition ${
+          state.selectedPlan === 'ALL'
+            ? 'bg-forest text-white shadow-sm'
+            : 'border border-stone-200 bg-white text-stone-700'
+        }">
+          ทั้งหมด · ${state.jobs.length} งาน · ${allQty.toLocaleString()} ชิ้น
+        </button>
+      `;
+
+      const planBtns = state.plans.map(plan => {
+        const subset = state.jobs.filter(j => j.planId === plan.id);
+        const qty = subset.reduce((s, j) => s + Number(j.qty), 0);
+        const active = state.selectedPlan === plan.id;
+        return `
+          <button data-plan="${plan.id}" class="w-full rounded-2xl py-3.5 px-4 text-center text-sm font-semibold transition ${
+            active
+              ? 'bg-forest text-white shadow-sm'
+              : 'border border-stone-200 bg-white text-stone-700'
+          }">
+            ${plan.label} · ${subset.length} งาน · ${qty.toLocaleString()} ชิ้น
+          </button>
+        `;
+      }).join('');
+
+      container.innerHTML = allBtn + planBtns;
+      container.querySelectorAll('button').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.selectedPlan = btn.dataset.plan;
+          closeModal('modal-plan');
+          render();
+        });
+      });
+    }
+
+    function renderPrefixModal() {
+      const jobs = getPlanJobs();
+      const prefixCounts = {};
+      jobs.forEach(j => {
+        const p = getModelPrefix(j.item);
+        prefixCounts[p] = (prefixCounts[p] || 0) + 1;
+      });
+
+      const grouped = {};
+      Object.keys(prefixCounts).sort().forEach(prefix => {
+        const letter = prefix.charAt(0);
+        if (!grouped[letter]) grouped[letter] = [];
+        grouped[letter].push({ prefix, count: prefixCounts[prefix] });
+      });
+
+      const container = document.getElementById('prefix-groups-container');
+      container.innerHTML = Object.keys(grouped).sort().map(letter => `
+        <div>
+          <div class="mb-2 text-xs font-bold text-stone-400">${letter}</div>
+          <div class="flex flex-wrap gap-2">
+            ${grouped[letter].map(({ prefix, count }) => {
+              const active = state.selectedPrefix === prefix;
+              return `
+                <button data-prefix="${prefix}" class="rounded-full border px-3.5 py-1.5 text-xs font-semibold transition ${
+                  active ? 'border-forest bg-forest text-white' : 'border-stone-200 bg-white text-stone-700 hover:bg-stone-50'
+                }">
+                  ${prefix} <span class="ml-1 opacity-70">${count}</span>
+                </button>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `).join('');
+
+      container.querySelectorAll('button').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.selectedPrefix = btn.dataset.prefix;
+          closeModal('modal-prefix');
+          render();
+        });
+      });
+    }
+
+    function openJobDetail(id) {
+      const job = state.jobs.find(j => j.id === id);
+      if (!job) return;
+      state.editingJobId = id;
+      state.tempDetailStatus = job.status;
+
+      document.getElementById('detail-item').textContent = job.item;
+      const tagEl = document.getElementById('detail-tag');
+      tagEl.textContent = job.tag;
+      tagEl.className = `rounded-md px-2 py-0.5 text-xs font-bold ${(TAG_STYLE[job.tag] || {}).badge || 'bg-stone-100 text-stone-700'}`;
+      document.getElementById('detail-pd').textContent = job.pd;
+      document.getElementById('detail-qty').textContent = `${Number(job.qty).toLocaleString()} ชิ้น`;
+      document.getElementById('detail-date').textContent = `Prod. Date: ${job.date}`;
+      document.getElementById('detail-dwg').textContent = job.dwg || '-';
+      document.getElementById('detail-desc').textContent = job.desc || '-';
+      document.getElementById('detail-note').value = job.note || '';
+
+      renderDetailStatusButtons();
+      openModal('modal-job-detail');
+    }
+
+    function renderDetailStatusButtons() {
+      const container = document.getElementById('detail-status-buttons');
+      container.innerHTML = ['pending', 'checking', 'done', 'missed'].map(st => {
+        const meta = STATUS_META[st];
+        const active = state.tempDetailStatus === st;
+        return `
+          <button type="button" data-st="${st}" class="rounded-xl border py-2.5 text-xs font-bold transition ${
+            active
+              ? `${meta.border} ${meta.bgActive} ${meta.text} ring-2 ring-current/20`
+              : 'border-stone-200 bg-white text-stone-600'
+          }">${meta.label}</button>
+        `;
+      }).join('');
+
+      container.querySelectorAll('button').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.tempDetailStatus = btn.dataset.st;
+          renderDetailStatusButtons();
+        });
+      });
+    }
+
+    function populatePlanSelect() {
+      const sel = document.getElementById('add-plan');
+      sel.innerHTML = state.plans.map(p => `<option value="${p.id}">${p.label}</option>`).join('');
+    }
+
+    function render() {
+      renderHeaderAndProgress();
+      renderTabs();
+      if (state.activeTab === 'checklist') {
+        renderCustomerPills();
+        renderStatusPills();
+        renderJobList();
+      } else if (state.activeTab === 'overview') {
+        renderOverview();
+      } else {
+        renderTagsView();
+      }
+    }
+
+    // Event bindings
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.activeTab = btn.dataset.tab;
+        render();
+      });
+    });
+
+    document.getElementById('btn-open-plan').addEventListener('click', () => {
+      renderPlanModal();
+      openModal('modal-plan');
+    });
+
+    document.getElementById('btn-open-prefix').addEventListener('click', () => {
+      renderPrefixModal();
+      openModal('modal-prefix');
+    });
+
+    document.getElementById('btn-prefix-all').addEventListener('click', () => {
+      state.selectedPrefix = 'ALL';
+      closeModal('modal-prefix');
+      render();
+    });
+
+    document.getElementById('btn-quick-tags').addEventListener('click', () => {
+      state.activeTab = 'tags';
+      render();
+    });
+
+    document.getElementById('btn-open-add-job').addEventListener('click', () => {
+      populatePlanSelect();
+      document.getElementById('form-add-job').reset();
+      openModal('modal-add-job');
+    });
+
+    document.getElementById('btn-plan-add-new').addEventListener('click', () => {
+      closeModal('modal-plan');
+      document.getElementById('form-add-plan').reset();
+      openModal('modal-add-plan');
+    });
+
+    document.getElementById('sort-az').addEventListener('click', () => {
+      state.sortBy = 'AZ';
+      render();
+    });
+
+    document.getElementById('sort-pd').addEventListener('click', () => {
+      state.sortBy = 'PD';
+      render();
+    });
+
+    document.getElementById('btn-save-detail').addEventListener('click', () => {
+      const job = state.jobs.find(j => j.id === state.editingJobId);
+      if (!job) return;
+      job.status = state.tempDetailStatus;
+      job.note = document.getElementById('detail-note').value.trim();
+      saveState();
+      closeModal('modal-job-detail');
+      showToast('บันทึกผลตรวจเรียบร้อย');
+      render();
+    });
+
+    document.getElementById('form-add-job').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const newJob = {
+        id: Date.now(),
+        planId: document.getElementById('add-plan').value,
+        item: document.getElementById('add-item').value.trim(),
+        tag: document.getElementById('add-tag').value,
+        qty: Math.max(1, Number(document.getElementById('add-qty').value) || 1),
+        pd: document.getElementById('add-pd').value.trim(),
+        dwg: document.getElementById('add-dwg').value.trim() || '-',
+        desc: document.getElementById('add-desc').value.trim() || '-',
+        date: new Date().toLocaleDateString('en-GB'),
+        status: 'pending',
+        note: ''
+      };
+      state.jobs.unshift(newJob);
+      saveState();
+      closeModal('modal-add-job');
+      showToast(`เพิ่มงาน ${newJob.item} แล้ว`);
+      render();
+    });
+
+    document.getElementById('form-add-plan').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const name = document.getElementById('new-plan-name').value.trim();
+      if (!name) return;
+      const id = 'PLAN-' + Date.now();
+      state.plans.push({ id, label: name });
+      state.selectedPlan = id;
+      saveState();
+      closeModal('modal-add-plan');
+      showToast(`เพิ่มแผน ${name} แล้ว`);
+      render();
+    });
+
+    document.getElementById('btn-print-tags').addEventListener('click', () => {
+      window.print();
+    });
+
+    document.querySelectorAll('[data-close]').forEach(btn => {
+      btn.addEventListener('click', () => closeModal(btn.dataset.close));
+    });
+
+    ['modal-plan', 'modal-prefix', 'modal-job-detail', 'modal-add-job', 'modal-add-plan'].forEach(id => {
+      document.getElementById(id).addEventListener('click', (e) => {
+        if (e.target.id === id) closeModal(id);
+      });
+    });
+
+    // Initial Render
+    render();
+  </script>
+</body>
+</html>
